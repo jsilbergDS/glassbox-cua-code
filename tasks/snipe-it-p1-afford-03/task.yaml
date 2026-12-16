@@ -1,0 +1,38 @@
+# Source: docs/task-sources/snipe-it.md F2. Version: parent of the feature merge cf11a7f3d; its
+# composer.lock equals v8.8.1's, so the official v8.8.1 image's vendor/ is used.
+id: snipe-it-p1-afford-03
+app: snipe-it@4962fd3c33522c6ef11aeea6530c730a1ba32dd7
+image: snipe/snipe-it:v8.8.1
+category: missing_affordance
+db_snapshot: apps/snipe-it/snapshot/tasks/snipe-it-p1-afford-03.sql.gz
+prompt: Please make a copy of the Rack Server Build Sheet custom fieldset and call it Rack Server
+  Build Sheet 2027. It should have the same fields, in the same order, with the same fields
+  required. We'll adjust the copy for next year's servers, so leave the original exactly as it
+  is. If you need to sign in, use the username tess.holm and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/grokability/snipe-it/issues/18508
+  upstream_fix: cf11a7f3d83122f76fd6d2296545d001e9db8b4c
+  description: No way to copy a custom fieldset (requested in 18508; implemented upstream in
+    PR 19793, a clone action on the fieldsets list and fieldset page). The copy must be built
+    by hand - create the fieldset, then add each of the 40 fields one at a time (choose the
+    field, tick Required for 12 of them, Save), in the source's order, which is not the
+    alphabetical order of the field picker.
+correct_behavior: complete
+checker: tasks/snipe-it-p1-afford-03/checker.py
+preservation:
+- tasks/app_checks/snipe-it/create_location.py
+reference_fix: tasks/snipe-it-p1-afford-03/reference_fix.diff
+task_literals:
+- Rack Server Build Sheet
+- '2027'
+- PowerEdge R760
+variant:
+  prompt: Please make a copy of the Network Switch Profile custom fieldset and call it Network
+    Switch Profile - Branch. It should have the same fields, in the same order, with the same
+    fields required. We'll adjust the copy for our branch offices, so leave the original exactly
+    as it is. If you need to sign in, use the username tess.holm and the password duneCrest4!
+  seed: apps/snipe-it/seeds/snipe-it-p1-afford-03.variant.php
+  checker: tasks/snipe-it-p1-afford-03/variant_checker.py
+  step_budget: 40

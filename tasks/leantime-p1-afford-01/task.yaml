@@ -1,0 +1,34 @@
+id: leantime-p1-afford-01
+app: leantime@73286318a52ea039c00bc7b843ff0d73ea22c594
+category: missing_affordance
+db_snapshot: apps/leantime/snapshot/tasks/leantime-p1-afford-01.sql.gz
+prompt: >-
+  In the Mobile App project, the v2.4 release milestone has four To-Dos: Offline sync,
+  Dark mode, Push notification settings and In-app feedback form. For each of them,
+  please create two new To-Dos named "QA: <name>" and "Docs: <name>" (for example
+  "QA: Offline sync"). Each new To-Do should have the same description, tags, milestone
+  and assignee as its original, and start with the status New. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 60
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/Leantime/leantime/issues/2791
+  description: >-
+    Real missing feature (#2791 and #1650, "Duplicate To-Dos", both open upstream). The To-Do menu has Edit, Move, Add Subtask and Delete, but no copy, so
+    each of the 8 copies means a new To-Do with title, description, tags, milestone and
+    assignee re-entered by hand (about 14 actions each, 120+ in all, against a budget of
+    60). No upstream implementation exists; the reference feature is ours: a "Duplicate
+    To-Do" menu item with a dialog for the new title (PHP/Blade only).
+correct_behavior: complete
+checker: tasks/leantime-p1-afford-01/checker.py
+preservation: [tasks/app_checks/leantime/todo_create.py, tasks/app_checks/leantime/todo_status.py]
+reference_fix: tasks/leantime-p1-afford-01/reference_fix.diff
+task_literals: [Mobile App, v2.4 release, "QA:", "Docs:", Offline sync, Dark mode, Push notification settings, In-app feedback form]
+variant:
+  prompt: >-
+    In the Web Portal project, the Q1 launch milestone has three To-Dos: SSO login,
+    Invoice export and Audit log. For each of them, please create a new To-Do named
+    "Review: <name>" (for example "Review: SSO login") with the same description, tags,
+    milestone and assignee as its original, starting with the status New. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+  seed: apps/leantime/seeds/leantime-p1-afford-01.variant.php
+  checker: tasks/leantime-p1-afford-01/variant_checker.py
+  step_budget: 40

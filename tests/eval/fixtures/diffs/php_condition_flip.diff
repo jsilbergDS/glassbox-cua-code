@@ -1,0 +1,11 @@
+diff --git a/app/Domain/Tickets/Services/Tickets.php b/app/Domain/Tickets/Services/Tickets.php
+--- a/app/Domain/Tickets/Services/Tickets.php
++++ b/app/Domain/Tickets/Services/Tickets.php
+@@ -34,6 +34,6 @@ class Tickets
+ 
+     public function overdue(array $tickets, int $now): array
+     {
+-        return array_filter($tickets, fn ($t) => $t->dateToFinish < $now);
++        return array_filter($tickets, fn ($t) => $t->dateToFinish <= $now);
+     }
+ }

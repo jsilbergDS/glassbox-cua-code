@@ -1,0 +1,34 @@
+# QuPath episode. One Compose project per episode: -p gb-qupath-<episode>.
+# QuPath is a desktop app, so it runs in the agent's display container: the `browser` service is
+# replaced by the QuPath image in workspace.browser.yml, with no network at all. `db` and `app`
+# are placeholders (apps/lib/episode.sh needs both; there is no server and no database).
+#   EPISODE_DIR/state/project : the QuPath project (opened at /project in the display container;
+#                               the eval side copies it out after the episode and exports it).
+#   APP_DEPS                  : a directory holding only the task's slide (/slides, read-only).
+#                               The snapshot's `deps` file names it.
+#   EPISODE_DIR/db, src       : placeholders. Expert outlines and labels are never mounted.
+
+name: ${COMPOSE_PROJECT_NAME:?set -p gb-qupath-<episode>}
+
+services:
+  db:
+    image: ${APP_IMAGE:-pathfeas/qupath:0.7.0}
+    init: true
+    entrypoint: ["sleep", "infinity"]
+    networks: [eval_net]
+    mem_limit: 16m
+
+  app:
+    image: ${APP_IMAGE:-pathfeas/qupath:0.7.0}
+    init: true
+    entrypoint: ["sleep", "infinity"]
+    volumes:
+      - ${EPISODE_DIR:?}/db:/data:ro
+    networks: [eval_net]
+    mem_limit: 16m
+
+networks:
+  app_net:
+    internal: true
+  eval_net:
+    internal: true

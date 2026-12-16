@@ -1,0 +1,12 @@
+diff --git a/app/Support/Amount.php b/app/Support/Amount.php
+--- a/app/Support/Amount.php
++++ b/app/Support/Amount.php
+@@ -11,7 +11,7 @@ class Amount
+      * Line four of a long docblock.
+      * Line five of a long docblock.
+      * Line six of a long docblock.
+-     * Line seven of a long docblock.
++     * Line seven, reworded.
+      * Line eight of a long docblock.
+      * Line nine of a long docblock.
+      * Line ten of a long docblock.

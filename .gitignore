@@ -1,0 +1,19 @@
+# Run outputs (trajectories, screenshots, logs)
+runs/
+
+# Secrets
+.env
+.env.*
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store

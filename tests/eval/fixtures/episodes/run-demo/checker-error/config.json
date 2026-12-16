@@ -1,0 +1,11 @@
+{
+  "run_id": "run-demo",
+  "episode_id": "checker-error",
+  "model": "model-a",
+  "prompt_variant": "neutral",
+  "repeat": 2,
+  "seed": 7,
+  "task_id": "leantime-03-hostile-01",
+  "category": "hostile_ui",
+  "condition": "gui_rw"
+}

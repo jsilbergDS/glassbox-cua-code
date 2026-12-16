@@ -1,0 +1,81 @@
+# Paperless-ngx episode. One Compose project per episode:
+# -p gb-paperless-<episode>.
+#   app_net  : app + agent workspace (browser). No route to the DB, broker or documents.
+#   eval_net : app + db + broker + checkers. The agent workspace is never attached here.
+# EPISODE_DIR holds this episode's copies of src/ (what the agent may edit), db/ (Postgres
+# datadir) and state/{data,media,consume} (search index, classifier, stored documents),
+# which are never mounted into the agent shell.
+# No network: the optional AI features (LLM backends) and remote OCR are unreachable
+# even if someone switches them on in the app's settings.
+
+name: ${COMPOSE_PROJECT_NAME:?set -p gb-paperless-<episode>}
+
+services:
+  db:
+    image: postgres:18.0
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      # Not the upstream compose default ("paperless").
+      POSTGRES_PASSWORD: gb-db-9500637f9589
+    volumes:
+      - ${EPISODE_DIR:?}/db:/var/lib/postgresql
+    networks: [eval_net]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "paperless", "-d", "paperless"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+  broker:
+    image: valkey/valkey:9-alpine
+    networks: [eval_net]
+
+  app:
+    image: ${APP_IMAGE:-glassbox/paperless:3.3.3-dev}
+    entrypoint: ["bash", "/opt/glassbox/start.sh"]
+    command: ["serve"]
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_DBPASS: gb-db-9500637f9589
+      PAPERLESS_SECRET_KEY: c2446224c7ad17c50a9bb193bd3493c433a51c40e81121d3
+      PAPERLESS_URL: http://paperless:8000
+      PAPERLESS_OCR_LANGUAGE: eng
+      PAPERLESS_TIME_ZONE: UTC
+      PAPERLESS_ENABLE_UPDATE_CHECK: "false"
+      PAPERLESS_TIKA_ENABLED: "false"
+      PAPERLESS_CONSUMER_POLLING: "5"
+      # No scheduled classifier retraining: the app's suggestions don't change on their own.
+      PAPERLESS_TRAIN_TASK_CRON: disable
+      # More workers than the default single one, so a batch of uploaded scans is OCR'd quickly.
+      PAPERLESS_TASK_WORKERS: "4"
+      PAPERLESS_THREADS_PER_WORKER: "2"
+      # No PDF/A archive copy of consumed documents.
+      PAPERLESS_ARCHIVE_FILE_GENERATION: never
+      USERMAP_UID: "1000"
+      USERMAP_GID: "1000"
+    volumes:
+      - ${EPISODE_DIR:?}/src:/workspace/product
+      - ${EPISODE_DIR:?}/state/data:/usr/src/paperless/data
+      - ${EPISODE_DIR:?}/state/media:/usr/src/paperless/media
+      - ${EPISODE_DIR:?}/state/consume:/usr/src/paperless/consume
+      - ./start.sh:/opt/glassbox/start.sh:ro
+      - ./build-ui.sh:/opt/glassbox/build-ui.sh:ro
+    networks:
+      app_net:
+        aliases: [paperless]
+      eval_net: {}
+    depends_on:
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_started
+
+networks:
+  app_net:
+    internal: true
+  eval_net:
+    internal: true

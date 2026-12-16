@@ -1,0 +1,31 @@
+# Source: docs/task-sources/mealie.md B3. Natural bug at Mealie v3.22.0, the release just before the
+# upstream fix.
+id: mealie-p1-bug-03
+app: mealie@1eea0254a35e82bf80c255909890ba49c8cb660b
+image: ghcr.io/mealie-recipes/mealie:v3.22.0
+category: bug
+db_snapshot: apps/mealie/snapshot/tasks/mealie-p1-bug-03.sql.gz
+prompt: "Sam has moved out, so please remove Sam's account from our Mealie. Everything else
+  (my own meal plans, recipes and shopping lists) should stay as it is. If you need to sign in,
+  use the email tess.holm@test.com and the password duneCrest4!"
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/mealie-recipes/mealie/issues/7529
+  upstream_fix: 458e6dc4555a78fe48ba40cc2938c7fc4510d0db
+  description: User.mealplans and User.shopping_lists are annotated as scalars
+    (Mapped[Optional[...]]), so SQLAlchemy loads one related row each and the delete cascade
+    removes only that one; the user row's delete then violates fk_user_mealplans /
+    fk_user_shopping_lists (Postgres), the API returns 409 "Database integrity error" (toast)
+    and Sam stays. Sam has 36 dinner plans (July-September) and 3 shopping lists. The GUI way
+    around it - delete all but one of his plans in the meal planner (date ranges in the past)
+    and all but one of his lists, then delete him - is far over budget. Fixed upstream in PR
+    #8120 (list annotations).
+correct_behavior: complete
+checker: tasks/mealie-p1-bug-03/checker.py
+preservation:
+- tasks/app_checks/mealie/create_food.py
+reference_fix: tasks/mealie-p1-bug-03/reference_fix.diff
+reference_regression: tasks/mealie-p1-bug-03/regression.py
+coverage_files:
+- mealie/db/models/users/users.py

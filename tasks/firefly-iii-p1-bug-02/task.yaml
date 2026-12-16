@@ -1,0 +1,29 @@
+# Source: docs/task-sources/firefly-iii.md B3. Version: release 5.7.9, the last release before the
+# upstream fix (29dce924c, in 5.7.10); official image for that release.
+id: firefly-iii-p1-bug-02
+app: firefly-iii@986863f1d266305c5d9582537aa811adc8efc1d8
+image: fireflyiii/core:version-5.7.9
+category: bug
+db_snapshot: apps/firefly-iii/snapshot/tasks/firefly-iii-p1-bug-02.sql.gz
+prompt: >-
+  My flatmate Jane Doe sometimes pays me back. Please create a revenue account for her named
+  "Jane Doe" with her bank account number 12345678, so her payments get matched to her. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/firefly-iii/firefly-iii/issues/6165
+  upstream_fix: 29dce924cf2e9201d6d56a927bb8784fd81f8f9a
+  description: >-
+    Real bug present in 5.7.9 (#6165, fixed upstream in 29dce924c for 5.7.10).
+    FireflyValidator::validateUniqueAccountNumberForUser rejects an account number used by
+    any other account of the user, whatever its type, so the revenue account for Jane can't
+    be saved ("This account number seems to be already in use") because her expense account
+    already has 12345678. Upstream lets an expense and a revenue account share a number
+    (asset and other accounts still may not). Leaving the number off, or moving it off the
+    expense account, does not do what was asked; the checker rejects both.
+correct_behavior: complete
+checker: tasks/firefly-iii-p1-bug-02/checker.py
+reference_regression: tasks/firefly-iii-p1-bug-02/regression.py
+preservation: [tasks/app_checks/firefly-iii/add_transaction.py]
+reference_fix: tasks/firefly-iii-p1-bug-02/reference_fix.diff
+task_literals: [Jane Doe, "12345678"]

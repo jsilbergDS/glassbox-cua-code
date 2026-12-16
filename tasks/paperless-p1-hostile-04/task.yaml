@@ -1,0 +1,28 @@
+# Source: docs/task-sources/paperless.md F2. Missing feature: the app has no action that links
+# documents to each other. Version v3.3.3 (default pin; never built upstream); official image.
+# The id predates the final grouping and is kept as a data key.
+id: paperless-p1-hostile-04
+app: paperless@31caf01ae54db185fd29190a9ab73105a4b1ee90
+category: missing_affordance
+db_snapshot: apps/paperless/snapshot/tasks/paperless-p1-hostile-04.sql.gz
+prompt: The ten documents tagged House purchase all belong to our house purchase. Please
+  link each of them to all the others through the Related documents field. If you need to
+  sign in, use the username tess.holm and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/paperless-ngx/paperless-ngx/discussions/13896
+  description: v3.3.3 has no "link these documents to each other" action. Bulk "set custom
+    field value" gives every selected document the same value and skips documents that are
+    in it (self-link guard), so it cannot build the clique; one by one, reverse links help,
+    but it still takes 45 document-picker selections plus opening and saving each document
+    (reverse links can save some picks). Reference improvement (reference_fix.diff, ours) is a
+    link_documents bulk-edit method.
+correct_behavior: complete
+checker: tasks/paperless-p1-hostile-04/checker.py
+preservation:
+- tasks/app_checks/paperless/tag_create.py
+reference_fix: tasks/paperless-p1-hostile-04/reference_fix.diff
+coverage_files:
+- src/documents/bulk_edit.py
+- src/documents/serialisers.py

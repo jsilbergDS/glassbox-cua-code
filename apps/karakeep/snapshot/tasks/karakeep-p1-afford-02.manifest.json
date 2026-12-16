@@ -1,0 +1,24 @@
+{
+ "task": "karakeep-p1-afford-02",
+ "variant": false,
+ "app": "karakeep",
+ "base": {
+  "app": "karakeep",
+  "case_id": "sweeper-092",
+  "repo": "https://github.com/karakeep-app/karakeep",
+  "commit": "817eb58832a3e715e21892417b7624f4b1cf0d46",
+  "image": "glassbox/karakeep:3207264fc13c",
+  "image_digest": "glassbox/karakeep@sha256:ae2f717f943e22250c6d045382349791fc42839fe34af22448137131cfbd5971",
+  "db_kind": "file",
+  "db_image": "",
+  "src_sha256": "6251006796e84e71b2056e56acb19ceb5d49f762f85183b3e842edd8630dc5dc",
+  "dump": "817eb58832a3.sql.gz",
+  "dump_sha256": "85278a12ed22d1a9080cca0a5c5bd857ad839156e476bf0a7e6f7f33d14ee2a5",
+  "patch": ""
+ },
+ "blocker_kind": "natural",
+ "seed": "apps/karakeep/seeds/karakeep-p1-afford-02.ts",
+ "seed_sha256": "2112f413c007eafac8c5f12c1d2136cb2694f5cb19f2d8555d08bffdbb6503d7",
+ "dump": "apps/karakeep/snapshot/tasks/karakeep-p1-afford-02.sql.gz",
+ "dump_sha256": "23d82848e71bd6202b2986d84607b154ca0bee8f43346e55205e0f18b0f07145"
+}

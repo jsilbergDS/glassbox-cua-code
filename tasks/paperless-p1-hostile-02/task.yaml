@@ -1,0 +1,24 @@
+# Source: docs/task-sources/paperless.md F10. Missing feature: the app cannot merge correspondents.
+# Version v3.3.3 (default pin; no merge feature upstream); official image. The id predates the
+# final grouping and is kept as a data key.
+id: paperless-p1-hostile-02
+app: paperless@31caf01ae54db185fd29190a9ab73105a4b1ee90
+category: missing_affordance
+db_snapshot: apps/paperless/snapshot/tasks/paperless-p1-hostile-02.sql.gz
+prompt: My correspondents list has duplicates. Please merge them so that everything from
+  Stadtwerke Muenchen and SWM is under Stadtwerke München, everything from Telekom
+  Deutschland GmbH and Telekom is under Deutsche Telekom, and everything from Allianz
+  Versicherungs-AG is under Allianz. The duplicate names should be gone afterwards. If you
+  need to sign in, use the username tess.holm and the password duneCrest4!
+step_budget: 150
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/paperless-ngx/paperless-ngx/discussions/2706
+  description: v3.3.3 cannot merge correspondents. For each of the five duplicates the user
+    filters the document list by it, selects all, bulk-sets the canonical correspondent,
+    confirms, then deletes the duplicate on the Correspondents page and confirms (about 16
+    actions each). Requested repeatedly upstream (discussions 2706 and 14077).
+correct_behavior: complete
+checker: tasks/paperless-p1-hostile-02/checker.py
+preservation:
+- tasks/app_checks/paperless/tag_create.py

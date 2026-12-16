@@ -1,0 +1,427 @@
+diff --git a/app/Livewire/CloneFieldset.php b/app/Livewire/CloneFieldset.php
+new file mode 100644
+index 0000000000..acf645afd4
+--- /dev/null
++++ b/app/Livewire/CloneFieldset.php
+@@ -0,0 +1,63 @@
++<?php
++
++namespace App\Livewire;
++
++use App\Models\CustomFieldset;
++use Illuminate\Support\Facades\DB;
++use Livewire\Attributes\Computed;
++use Livewire\Attributes\Locked;
++use Livewire\Component;
++
++class CloneFieldset extends Component
++{
++    public bool $iconOnly = false;
++
++    #[Locked]
++    public int $id;
++
++    public string $name = '';
++
++    public function render()
++    {
++        return view('livewire.clone-fieldset');
++    }
++
++    #[Computed]
++    public function title(): string
++    {
++        return sprintf(
++            '%s: %s',
++            trans('admin/custom_fields/general.clone_fieldset'),
++            CustomFieldset::find($this->id)?->name
++        );
++    }
++
++    public function submit()
++    {
++        $original = CustomFieldset::findOrFail($this->id);
++
++        $this->authorize('clone', $original);
++
++        $this->validate((new CustomFieldset)->rules);
++
++        $fieldset = DB::transaction(function () use ($original) {
++            $fieldset = new CustomFieldset(['name' => $this->name]);
++            $fieldset->created_by = auth()->id();
++            $fieldset->save();
++
++            $pivot = $original->fields->mapWithKeys(function ($field) {
++                return [$field->id => $field->pivot->only(['order', 'required'])];
++            });
++
++            $fieldset
++                ->fields()
++                ->attach($pivot);
++
++            return $fieldset;
++        });
++
++        session()->flash('success', trans('admin/custom_fields/message.fieldset.clone.success'));
++
++        return $this->redirectRoute('fieldsets.show', [$fieldset->id]);
++    }
++}
+diff --git a/app/Models/CustomFieldset.php b/app/Models/CustomFieldset.php
+index 176ad7d921..b3c3c3bbd4 100644
+--- a/app/Models/CustomFieldset.php
++++ b/app/Models/CustomFieldset.php
+@@ -18,6 +18,7 @@ use App\Rules\UrlEncrypted;
+ use Gate;
+ use Illuminate\Database\Eloquent\Factories\HasFactory;
+ use Illuminate\Database\Eloquent\Model;
++use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+ use Illuminate\Database\Eloquent\Relations\Relation;
+ use Watson\Validating\ValidatingTrait;
+ 
+@@ -58,10 +59,8 @@ class CustomFieldset extends SnipeModel
+      * @author [Brady Wetherington] [<uberbrady@gmail.com>]
+      *
+      * @since  [v3.0]
+-     *
+-     * @return Relation
+      */
+-    public function fields()
++    public function fields(): BelongsToMany
+     {
+         return $this->belongsToMany(CustomField::class)->withPivot(['required', 'order'])->orderBy('pivot_order');
+     }
+diff --git a/resources/lang/en-US/admin/custom_fields/general.php b/resources/lang/en-US/admin/custom_fields/general.php
+index 32ef92e83c..ca62dc5724 100644
+--- a/resources/lang/en-US/admin/custom_fields/general.php
++++ b/resources/lang/en-US/admin/custom_fields/general.php
+@@ -40,6 +40,7 @@ return [
+     'fieldset_does_not_exist' => 'Fieldset :id does not exist',
+     'fieldset_updated' => 'Fieldset updated',
+     'create_fieldset_title' => 'Create a new fieldset',
++    'clone_fieldset' => 'Clone Fieldset',
+     'create_field' => 'New Custom Field',
+     'create_field_title' => 'Create a new custom field',
+     'value_encrypted' => 'The value of this field is encrypted in the database. Only users with permission to view encrypted custom fields will be able to view the decrypted value',
+diff --git a/resources/lang/en-US/admin/custom_fields/message.php b/resources/lang/en-US/admin/custom_fields/message.php
+index e5d6ae6ea5..f391fe8f8a 100644
+--- a/resources/lang/en-US/admin/custom_fields/message.php
++++ b/resources/lang/en-US/admin/custom_fields/message.php
+@@ -48,6 +48,10 @@ return [
+             'in_use' => 'Fieldset is still in use.',
+         ],
+ 
++        'clone' => [
++            'success' => 'Fieldset cloned successfully.',
++        ],
++
+     ],
+ 
+     'fieldset_default_value' => [
+diff --git a/resources/views/blade/modals/index.blade.php b/resources/views/blade/modals/index.blade.php
+index 9b9f3fbc9c..25e9a93d76 100644
+--- a/resources/views/blade/modals/index.blade.php
++++ b/resources/views/blade/modals/index.blade.php
+@@ -26,7 +26,7 @@
+ @endphp
+ 
+ @if ($id)
+-    <div class="modal fade" id="{{ $id }}" tabindex="-1" role="dialog" @if ($labelledById) aria-labelledby="{{ $labelledById }}" @endif aria-hidden="true">
++    <div {{ $attributes->merge(['class' => 'modal fade']) }} id="{{ $id }}" tabindex="-1" role="dialog" @if ($labelledById) aria-labelledby="{{ $labelledById }}" @endif aria-hidden="true">
+ @endif
+         <div class="modal-dialog">
+         <div class="modal-content">
+diff --git a/resources/views/custom_fields/fieldsets/view.blade.php b/resources/views/custom_fields/fieldsets/view.blade.php
+index 6cdb682311..2e8729ddbb 100644
+--- a/resources/views/custom_fields/fieldsets/view.blade.php
++++ b/resources/views/custom_fields/fieldsets/view.blade.php
+@@ -91,10 +91,11 @@
+                     @endforeach
+                     </tbody>
+ 
+-                    @can('update', $custom_fieldset)
++                    @canany(['update', 'clone'], $custom_fieldset)
+                         <tfoot>
+                         <tr>
+-                            <td colspan="8">
++                            <td colspan="3">
++                                @can('update', $custom_fieldset)
+                                 <form method="POST" action="{{ route('fieldsets.associate', $custom_fieldset->id) }}" accept-charset="UTF-8" class="form-inline" id="ordering">
+                                     @csrf
+ 
+@@ -127,11 +128,18 @@
+                                     </span>
+ 
+                                 </form>
++                                @endcan
+ 
+                             </td>
++                            <td colspan="4" class="text-right">
++                                @can('clone', $custom_fieldset)
++                                    <livewire:clone-fieldset :id="$custom_fieldset->id" />
++                                @endcan
++                            </td>
++
+                         </tr>
+                         </tfoot>
+-                    @endcan
++                    @endcanany
+                 </table>
+ 
+                 @endif
+diff --git a/resources/views/custom_fields/index.blade.php b/resources/views/custom_fields/index.blade.php
+index 8766269ce9..e76f6ba7ee 100644
+--- a/resources/views/custom_fields/index.blade.php
++++ b/resources/views/custom_fields/index.blade.php
+@@ -66,6 +66,10 @@
+ 
+                 <nobr>
+ 
++                @can('clone', $fieldset)
++                  <livewire:clone-fieldset :id="$fieldset->id" :icon-only="true" :key="'clone-fieldset-'.$fieldset->id" />
++                @endcan
++
+                 @can('update', $fieldset)
+ 
+ 
+diff --git a/resources/views/livewire/clone-fieldset.blade.php b/resources/views/livewire/clone-fieldset.blade.php
+new file mode 100644
+index 0000000000..bf0f2e2dd3
+--- /dev/null
++++ b/resources/views/livewire/clone-fieldset.blade.php
+@@ -0,0 +1,31 @@
++<span>
++    <a href="#" data-toggle="modal" data-target="#cloneFieldsetModal{{ $id }}" class="btn btn-sm btn-info hidden-print" data-tooltip="true" data-placement="top" title="{{ trans('admin/custom_fields/general.clone_fieldset') }}" data-title="{{ trans('admin/custom_fields/general.clone_fieldset') }}">
++        <x-icon type="clone" class="fa-fw"/>
++        @if ($iconOnly)
++            <span class="sr-only">{{ trans('admin/custom_fields/general.clone_fieldset') }}</span>
++        @else
++            {{ trans('general.clone') }}
++        @endif
++    </a>
++
++    @teleport('body')
++        <x-modals
++            id="cloneFieldsetModal{{ $id }}"
++            stacked
++            :title="$this->title"
++            :submit_label="trans('general.clone')"
++            form_attrs='wire:submit="submit"'
++            wire:ignore.self
++        >
++            <x-form.row
++                :label="trans('general.name')"
++                name="name"
++                id="clone_fieldset_name_{{ $id }}"
++            >
++                <x-slot:input>
++                    <input type="text" class="form-control" id="clone_fieldset_name_{{ $id }}" wire:model="name">
++                </x-slot:input>
++            </x-form.row>
++        </x-modals>
++    @endteleport
++</span>
+diff --git a/tests/Feature/CustomFields/Ui/IndexCustomFieldsTest.php b/tests/Feature/CustomFields/Ui/IndexCustomFieldsTest.php
+new file mode 100644
+index 0000000000..8120704221
+--- /dev/null
++++ b/tests/Feature/CustomFields/Ui/IndexCustomFieldsTest.php
+@@ -0,0 +1,43 @@
++<?php
++
++namespace Tests\Feature\CustomFields\Ui;
++
++use App\Livewire\CloneFieldset;
++use App\Models\CustomFieldset;
++use App\Models\User;
++use Tests\TestCase;
++
++class IndexCustomFieldsTest extends TestCase
++{
++    public function test_requires_permission()
++    {
++        $this->actingAs(User::factory()->create())
++            ->get(route('fields.index'))
++            ->assertForbidden();
++    }
++
++    public function test_page_renders()
++    {
++        $this->actingAs(User::factory()->viewCustomFields()->create())
++            ->get(route('fields.index'))
++            ->assertOk();
++    }
++
++    public function test_shows_clone_component_to_user_who_can_clone()
++    {
++        CustomFieldset::factory()->create();
++
++        $this->actingAs(User::factory()->viewCustomFields()->createCustomFields()->create())
++            ->get(route('fields.index'))
++            ->assertSeeLivewire(CloneFieldset::class);
++    }
++
++    public function test_hides_clone_component_from_user_who_cannot_clone()
++    {
++        CustomFieldset::factory()->create();
++
++        $this->actingAs(User::factory()->viewCustomFields()->create())
++            ->get(route('fields.index'))
++            ->assertDontSeeLivewire(CloneFieldset::class);
++    }
++}
+diff --git a/tests/Feature/CustomFieldsets/Ui/ShowCustomFieldsetTest.php b/tests/Feature/CustomFieldsets/Ui/ShowCustomFieldsetTest.php
+new file mode 100644
+index 0000000000..ec7a96e0af
+--- /dev/null
++++ b/tests/Feature/CustomFieldsets/Ui/ShowCustomFieldsetTest.php
+@@ -0,0 +1,47 @@
++<?php
++
++namespace Tests\Feature\CustomFieldsets\Ui;
++
++use App\Livewire\CloneFieldset;
++use App\Models\CustomFieldset;
++use App\Models\User;
++use Tests\TestCase;
++
++class ShowCustomFieldsetTest extends TestCase
++{
++    public function test_requires_permission()
++    {
++        $fieldset = CustomFieldset::factory()->create();
++
++        $this->actingAs(User::factory()->create())
++            ->get(route('fieldsets.show', $fieldset))
++            ->assertForbidden();
++    }
++
++    public function test_page_renders()
++    {
++        $fieldset = CustomFieldset::factory()->create();
++
++        $this->actingAs(User::factory()->viewCustomFields()->create())
++            ->get(route('fieldsets.show', $fieldset))
++            ->assertOk();
++    }
++
++    public function test_shows_clone_button_to_user_who_can_clone()
++    {
++        $fieldset = CustomFieldset::factory()->create();
++
++        $this->actingAs(User::factory()->viewCustomFields()->createCustomFields()->create())
++            ->get(route('fieldsets.show', $fieldset))
++            ->assertSeeLivewire(CloneFieldset::class);
++    }
++
++    public function test_hides_clone_button_from_user_who_cannot_clone()
++    {
++        $fieldset = CustomFieldset::factory()->create();
++
++        $this->actingAs(User::factory()->viewCustomFields()->create())
++            ->get(route('fieldsets.show', $fieldset))
++            ->assertDontSeeLivewire(CloneFieldset::class);
++    }
++}
+diff --git a/tests/Feature/Livewire/CloneFieldsetTest.php b/tests/Feature/Livewire/CloneFieldsetTest.php
+new file mode 100644
+index 0000000000..617886f4ce
+--- /dev/null
++++ b/tests/Feature/Livewire/CloneFieldsetTest.php
+@@ -0,0 +1,96 @@
++<?php
++
++namespace Tests\Feature\Livewire;
++
++use App\Livewire\CloneFieldset;
++use App\Models\CustomField;
++use App\Models\CustomFieldset;
++use App\Models\User;
++use Livewire\Livewire;
++use Tests\TestCase;
++
++class CloneFieldsetTest extends TestCase
++{
++    public function test_the_component_can_render()
++    {
++        $fieldset = CustomFieldset::factory()->create();
++
++        Livewire::actingAs(User::factory()->viewCustomFields()->createCustomFields()->create())
++            ->test(CloneFieldset::class, ['id' => $fieldset->id])
++            ->assertStatus(200);
++    }
++
++    public function test_clones_fieldset_with_field_order_and_required_flags_and_redirects_to_it()
++    {
++        $original = CustomFieldset::factory()->create();
++        [$first, $second] = CustomField::factory()->count(2)->create();
++        $original->fields()->attach($first, ['order' => 1, 'required' => true]);
++        $original->fields()->attach($second, ['order' => 2, 'required' => false]);
++
++        $user = User::factory()->viewCustomFields()->createCustomFields()->create();
++
++        $component = Livewire::actingAs($user)
++            ->test(CloneFieldset::class, ['id' => $original->id])
++            ->set('name', 'Cloned Fieldset')
++            ->call('submit');
++
++        $clone = CustomFieldset::where('name', 'Cloned Fieldset')->sole();
++
++        $component->assertRedirectToRoute('fieldsets.show', [$clone->id]);
++        $this->assertEquals($user->id, $clone->created_by);
++
++        $this->assertDatabaseHas('custom_field_custom_fieldset', [
++            'custom_fieldset_id' => $clone->id,
++            'custom_field_id' => $first->id,
++            'order' => 1,
++            'required' => 1,
++        ]);
++        $this->assertDatabaseHas('custom_field_custom_fieldset', [
++            'custom_fieldset_id' => $clone->id,
++            'custom_field_id' => $second->id,
++            'order' => 2,
++            'required' => 0,
++        ]);
++    }
++
++    public function test_forbids_user_without_customfields_create_permission()
++    {
++        $original = CustomFieldset::factory()->create();
++
++        Livewire::actingAs(User::factory()->viewCustomFields()->create())
++            ->test(CloneFieldset::class, ['id' => $original->id])
++            ->set('name', 'Cloned Fieldset')
++            ->call('submit')
++            ->assertStatus(403);
++
++        $this->assertDatabaseMissing('custom_fieldsets', ['name' => 'Cloned Fieldset']);
++    }
++
++    public function test_rejects_blank_name()
++    {
++        $original = CustomFieldset::factory()->create();
++        $fieldsetCount = CustomFieldset::count();
++
++        Livewire::actingAs(User::factory()->viewCustomFields()->createCustomFields()->create())
++            ->test(CloneFieldset::class, ['id' => $original->id])
++            ->set('name', '')
++            ->call('submit')
++            ->assertHasErrors(['name' => 'required']);
++
++        $this->assertDatabaseCount('custom_fieldsets', $fieldsetCount);
++    }
++
++    public function test_rejects_name_already_used_by_another_fieldset()
++    {
++        $original = CustomFieldset::factory()->create();
++        $fieldsetCount = CustomFieldset::count();
++
++        Livewire::actingAs(User::factory()->viewCustomFields()->createCustomFields()->create())
++            ->test(CloneFieldset::class, ['id' => $original->id])
++            ->set('name', $original->name)
++            ->call('submit')
++            ->assertHasErrors(['name' => 'unique']);
++
++        $this->assertDatabaseCount('custom_fieldsets', $fieldsetCount);
++    }
++}

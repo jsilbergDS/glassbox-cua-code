@@ -1,0 +1,5 @@
+{
+  "_comment": "Constant strings the native loops add to the conversation. Same for every model. Hashed into every run config.",
+  "no_action": "(no tool call)",
+  "initial_screenshot_label": "Screen at the start:"
+}

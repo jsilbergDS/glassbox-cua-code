@@ -1,0 +1,18 @@
+# QuPath with a shell (gui_rw; apps/lib/episode.sh adds this after workspace.browser.yml).
+# `builder` compiles the agent's edited source for restart_app (apps/qupath/restart.sh): JDK 17 and
+# Gradle with every dependency already in its cache (pathfeas/qpbuild07:cache), no network, so builds
+# run --offline. It reads /src read-only and keeps Gradle's outputs in EPISODE_DIR/state/build, out
+# of the agent's source tree. It stays up so Gradle's daemon is warm between rebuilds.
+services:
+  builder:
+    image: ${QP_BUILDER_IMAGE:-pathfeas/qpbuild07:cache}
+    init: true
+    entrypoint: ["sleep", "infinity"]
+    network_mode: none
+    volumes:
+      - ${EPISODE_DIR:?}/src:/src:ro
+      - ${EPISODE_DIR:?}/state/build:/build
+      - ${EPISODE_DIR:?}/state/appjars:/appjars
+      - ./build-qupath.sh:/usr/local/bin/build-qupath.sh:ro
+    mem_limit: 6g
+    cpus: 4

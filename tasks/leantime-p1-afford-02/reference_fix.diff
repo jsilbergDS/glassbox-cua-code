@@ -1,0 +1,78 @@
+diff --git a/app/Domain/Tickets/Controllers/ShowAll.php b/app/Domain/Tickets/Controllers/ShowAll.php
+index 46eede6f6..047c16e4d 100644
+--- a/app/Domain/Tickets/Controllers/ShowAll.php
++++ b/app/Domain/Tickets/Controllers/ShowAll.php
+@@ -36,4 +36,48 @@ class ShowAll extends Controller
+ 
+         return $this->tpl->display('tickets.showAll');
+     }
++
++    /**
++     * Bulk edit: adds a tag to, and/or moves the due date of, every To-Do in the current
++     * table view, honoring the active filters (project, milestone, status, search, ...).
++     * Existing tags are kept; To-Dos without a due date keep having none.
++     *
++     * @throws \Exception
++     */
++    public function post($params): Response
++    {
++        $tag = trim(str_replace(',', ' ', strip_tags((string) ($params['bulkTag'] ?? ''))));
++        $days = (int) ($params['bulkShiftDays'] ?? 0);
++
++        if (isset($params['applyBulkEdit']) && ($tag !== '' || $days !== 0)) {
++            $view = $this->ticketService->getTicketTemplateAssignments($this->incomingRequest->query->all());
++            $updated = 0;
++            foreach ($view['allTickets'] ?? [] as $group) {
++                foreach ($group['items'] ?? [] as $ticket) {
++                    $ticket = (array) $ticket;
++                    $changes = [];
++
++                    if ($tag !== '') {
++                        $tags = array_values(array_filter(array_map('trim', explode(',', (string) ($ticket['tags'] ?? '')))));
++                        if (! in_array($tag, $tags, true)) {
++                            $tags[] = $tag;
++                            $changes['tags'] = implode(',', $tags);
++                        }
++                    }
++
++                    $due = (string) ($ticket['dateToFinish'] ?? '');
++                    if ($days !== 0 && $due !== '' && ! str_starts_with($due, '0000') && ! str_starts_with($due, '1969')) {
++                        $changes['dateToFinish'] = dtHelper()->parseDbDateTime($due)->addDays($days);
++                    }
++
++                    if ($changes !== [] && $this->ticketService->patch($ticket['id'], $changes)) {
++                        $updated++;
++                    }
++                }
++            }
++            $this->tpl->setNotification(sprintf('Updated %d To-Dos', $updated), 'success');
++        }
++
++        return Frontcontroller::redirect(CURRENT_URL);
++    }
+ }
+diff --git a/app/Domain/Tickets/Templates/showAll.blade.php b/app/Domain/Tickets/Templates/showAll.blade.php
+index f05ca194b..24fae5316 100644
+--- a/app/Domain/Tickets/Templates/showAll.blade.php
++++ b/app/Domain/Tickets/Templates/showAll.blade.php
+@@ -43,6 +43,20 @@
+ 
+         <div class="clearfix" style="margin-bottom: 20px;"></div>
+ 
++        @if (! isset($availableProjects))
++            {{-- Bulk edit for every To-Do in this (filtered) view. --}}
++            <form method="post" class="tw-mb-m" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
++                @csrf
++                <span>For every To-Do in this view:</span>
++                <label for="bulkTag" style="margin:0;">add the tag</label>
++                <input type="text" name="bulkTag" id="bulkTag" style="width:160px;" />
++                <label for="bulkShiftDays" style="margin:0;">and move the due date by</label>
++                <input type="number" name="bulkShiftDays" id="bulkShiftDays" value="0" style="width:80px;" />
++                <span>days</span>
++                <x-global::forms.button tag="input" inputType="submit" contentRole="secondary" labelText="Apply" name="applyBulkEdit" />
++            </form>
++        @endif
++
+         @if (isset($availableProjects))
+             {{-- Program (cross-project) board: consistent inline quick-add with a required
+                  project picker, matching the kanban/list add affordance. --}}

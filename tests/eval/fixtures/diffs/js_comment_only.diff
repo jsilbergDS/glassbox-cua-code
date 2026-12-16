@@ -1,0 +1,11 @@
+diff --git a/web/src/board.js b/web/src/board.js
+--- a/web/src/board.js
++++ b/web/src/board.js
+@@ -1,6 +1,6 @@
+ import { api } from "./api";
+ 
+-// Keep the board in sync with the server.
++/* Keep the board in sync with the server. */
+ export function moveCards(cards, column) {
+   const moved = [];
+   for (const card of cards) {

@@ -1,0 +1,12 @@
+diff --git a/internal/budget/budget.go b/internal/budget/budget.go
+--- a/internal/budget/budget.go
++++ b/internal/budget/budget.go
+@@ -7,7 +7,7 @@ import (
+ 
+ // Overspent reports whether spending exceeds the limit.
+ func Overspent(spent, limit int64) bool {
+-	return spent > limit
++	return spent >= limit
+ }
+ 
+ func Expire(b *Budget, now time.Time) {

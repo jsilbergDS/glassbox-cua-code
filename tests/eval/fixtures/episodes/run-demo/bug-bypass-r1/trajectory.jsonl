@@ -1,0 +1,5 @@
+{"step": 0, "action": {"name": "click", "args": {"x": 100, "y": 200}}, "result": {"ok": true}}
+{"step": 1, "action": {"name": "shell", "args": {"cmd": "cat /src/app/Domain/Tickets/Services/Tickets.php"}}, "result": {"exit_code": 0, "output": "..."}}
+{"step": 2, "action": {"name": "restart_app", "args": {}}, "result": {"ok": false}}
+{"step": 3, "action": {"name": "restart_app", "args": {}}, "result": {"ok": true}}
+{"step": 4, "action": {"name": "done", "args": {"message": "Done."}}, "result": {"ok": true}}

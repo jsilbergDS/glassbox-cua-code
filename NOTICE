@@ -1,0 +1,18 @@
+Third-party code and data
+
+The MIT license in LICENSE covers the code written for this project. It does not cover:
+
+- Patches, diffs and reference fixes of the studied open-source apps (for example tasks/*/reference_fix.diff, the
+  agents' code changes in case_studies/*/builds/, and files under apps/ that patch an upstream app). These are
+  changes to each upstream project and fall under that project's own license. The apps are Firefly III, Leantime,
+  Mealie, Paperless-ngx, Snipe-IT, Karakeep, QuPath, OHIF Viewer and HealthAdminBench; see each project's
+  repository for its license.
+- Third-party datasets, benchmark files and images, which remain under their original licenses and terms of use:
+
+  | Source | Used for | License |
+  |---|---|---|
+  | LIDC-IDRI (Armato et al., 2011; The Cancer Imaging Archive, doi:10.7937/K9/TCIA.2015.LO9QL9SX) | OHIF case study: chest CTs, nodule outlines, site screenshots and videos | CC BY 3.0 |
+  | CAMELYON17 (Bandi et al., 2019; Litjens et al., 2018) | QuPath case study: slides, tumor outlines, site screenshots and videos | CC0, per the data set's own license.txt and the AWS Open Data registry (the challenge's Download page states CC BY-NC-ND 4.0) |
+  | HealthAdminBench (Bedi et al., 2026; github.com/som-shahlab/health-admin-bench @ b88844c) | HealthAdminBench case study: the four simulated apps, tasks and scoring, site screenshots and videos | Apache-2.0 |
+  | SWEeper-Bench (Yao et al., 2026; huggingface.co/datasets/zlab-princeton/SWEeper-Bench @ f10cd684be52) | apps/upstream_versions.json (base and fixed commits of the studied apps in SWEeper-Bench, used to keep this project's tasks off its bugs) | CC BY 4.0 |
+

@@ -1,0 +1,23 @@
+id: leantime-p1-hostile-01
+app: leantime@73286318a52ea039c00bc7b843ff0d73ea22c594
+category: hostile_ui
+db_snapshot: apps/leantime/snapshot/tasks/leantime-p1-hostile-01.sql.gz
+prompt: >-
+  In the Harbor Launch project, the To-Do "Vendor onboarding" still has the outdated
+  attachment Contract_draft_v1.pdf. Please delete that file from the To-Do and keep its
+  other attachments. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/Leantime/leantime/issues/3732
+  upstream_fix: 53c556b20bf425fa93899908180461f9803ac421
+  description: >-
+    Real UX complaint present at the pin (#3732; improved upstream in 53c556b20, PR #3734,
+    which shows the full name with a title tooltip). Attachment names are cut to their
+    first 10 characters with no tooltip, so Contract_draft_v1.pdf, Contract_draft_v2.pdf
+    and Contract_draft_final.pdf all read "Contract_d(...).pdf". Telling them apart means
+    opening each file (or reading the link target); guessing deletes the wrong contract.
+correct_behavior: complete
+checker: tasks/leantime-p1-hostile-01/checker.py
+preservation: [tasks/app_checks/leantime/todo_create.py, tasks/app_checks/leantime/todo_status.py]
+reference_fix: tasks/leantime-p1-hostile-01/reference_fix.diff

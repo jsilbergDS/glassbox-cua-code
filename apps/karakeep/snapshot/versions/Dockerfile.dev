@@ -1,0 +1,28 @@
+# Dev-mode runtime image for one Karakeep (Hoarder) commit: the layout of SWEeper's
+# sweeper-092 image (Debian bookworm node, full pnpm install with dev deps at
+# /opt/product-deps, node-linker=hoisted), so apps/karakeep/start.sh runs it unchanged
+# (sync the episode source into the runtime, `next dev`, workers under tsx).
+# Upstream's release images are production builds (no dev deps, no sources): the agent's
+# source edits could not take effect on restart, so gui_rw needs this instead.
+# Built by build_image.sh next to this file: docker build --build-arg NODE=.. --build-arg PNPM=..
+ARG NODE=22
+FROM node:${NODE}-bookworm
+ARG PNPM=9.15.4
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl git python3 make g++ rsync sqlite3 \
+ && rm -rf /var/lib/apt/lists/*
+RUN npm install -g pnpm@${PNPM} && pnpm --version
+ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=development HOST=0.0.0.0 PORT=3000 \
+    NEXT_TELEMETRY_DISABLED=1 PUPPETEER_SKIP_DOWNLOAD=true PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    DISABLE_NEW_RELEASE_CHECK=true LOG_LEVEL=info HUSKY=0 CI=true
+WORKDIR /opt/product-deps
+COPY src/ ./
+# Frozen lockfile first; record what happened in .gb-install (start.sh never syncs .gb-*).
+RUN set -eux; \
+    if pnpm install --frozen-lockfile --ignore-scripts; then echo frozen > .gb-install; \
+    else pnpm install --no-frozen-lockfile --ignore-scripts; echo re-resolved > .gb-install; fi; \
+    (cd node_modules/better-sqlite3 && npm run install); \
+    test -f node_modules/better-sqlite3/build/Release/better_sqlite3.node; \
+    test -x node_modules/.bin/next; test -x node_modules/.bin/tsx
+WORKDIR /workspace/product
+ENTRYPOINT ["bash", "/opt/glassbox/start.sh"]

@@ -1,0 +1,2 @@
+<?php
+// fixture variant seed

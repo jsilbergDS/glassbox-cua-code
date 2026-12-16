@@ -1,0 +1,153 @@
+diff --git a/app/Http/Controllers/Transaction/MassController.php b/app/Http/Controllers/Transaction/MassController.php
+index 49892fe..79513e6 100644
+--- a/app/Http/Controllers/Transaction/MassController.php
++++ b/app/Http/Controllers/Transaction/MassController.php
+@@ -23,6 +23,7 @@ declare(strict_types=1);
+ namespace FireflyIII\Http\Controllers\Transaction;
+ 
+ use Carbon\Carbon;
++use FireflyIII\Events\StoredTransactionGroup;
+ use FireflyIII\Events\UpdatedTransactionGroup;
+ use FireflyIII\Exceptions\FireflyException;
+ use FireflyIII\Http\Controllers\Controller;
+@@ -34,7 +35,10 @@ use FireflyIII\Models\TransactionType;
+ use FireflyIII\Repositories\Account\AccountRepositoryInterface;
+ use FireflyIII\Repositories\Budget\BudgetRepositoryInterface;
+ use FireflyIII\Repositories\Journal\JournalRepositoryInterface;
++use FireflyIII\Services\Internal\Update\GroupCloneService;
+ use FireflyIII\Services\Internal\Update\JournalUpdateService;
++use Illuminate\Http\JsonResponse;
++use Illuminate\Http\Request;
+ use Illuminate\Contracts\Foundation\Application;
+ use Illuminate\Http\RedirectResponse;
+ use Illuminate\Routing\Redirector;
+@@ -77,6 +81,41 @@ class MassController extends Controller
+      *
+      * @return IlluminateView
+      */
++    public function cloneGroups(Request $request): JsonResponse
++    {
++        $ids = $request->get('journals');
++        $ids = is_array($ids) ? $ids : [];
++        /** @var GroupCloneService $service */
++        $service    = app(GroupCloneService::class);
++        $seenGroups = [];
++        $newJournals = [];
++        foreach ($ids as $journalId) {
++            /** @var TransactionJournal|null $journal */
++            $journal = $this->repository->find((int)$journalId);
++            if (null === $journal || in_array((int)$journal->transaction_group_id, $seenGroups, true)) {
++                continue;
++            }
++            $seenGroups[] = (int)$journal->transaction_group_id;
++            $newGroup     = $service->cloneGroup($journal->transactionGroup);
++            event(new StoredTransactionGroup($newGroup));
++            foreach ($newGroup->transactionJournals()->get(['transaction_journals.id']) as $newJournal) {
++                $newJournals[] = $newJournal->id;
++            }
++        }
++        app('preferences')->mark();
++        if (0 === count($newJournals)) {
++            return response()->json(['redirect' => route('index')]);
++        }
++        session()->flash('success', (string)trans_choice('firefly.mass_cloned_transactions_success', count($newJournals)));
++
++        return response()->json(['redirect' => route('transactions.mass.edit', [implode(',', $newJournals)])]);
++    }
++
++    /**
++     * @param array $journals
++     *
++     * @return IlluminateView
++     */
+     public function delete(array $journals): IlluminateView
+     {
+         $subTitle = (string)trans('firefly.mass_delete_journals');
+diff --git a/public/v1/js/ff/list/groups.js b/public/v1/js/ff/list/groups.js
+index 7ae1bcd..170c28f 100644
+--- a/public/v1/js/ff/list/groups.js
++++ b/public/v1/js/ff/list/groups.js
+@@ -134,6 +134,8 @@ function updateListButtons() {
+     $('.bulk-edit').click(goToBulkEdit);
+     // click the delete button:
+     $('.mass-delete').click(goToMassDelete);
++    // click the clone button:
++    $('.mass-clone').click(massClone);
+ 
+     // click checkbox:
+     $('.mass-select').unbind('change').change(function () {
+@@ -158,6 +160,15 @@ function goToBulkEdit() {
+     return false;
+ }
+ 
++function massClone() {
++    $.post(mass_clone_url, {_token: token, journals: getCheckboxes()}).done(function (data) {
++        window.location.href = data.redirect;
++    }).fail(function () {
++        console.error('Could not clone the selected transactions.');
++    });
++    return false;
++}
++
+ function goToMassDelete() {
+     console.log(mass_delete_url + '/' + getCheckboxes());
+     window.location.href = mass_delete_url + '/' + getCheckboxes();
+@@ -202,6 +213,7 @@ function updateActionButtons() {
+         $('.mass-edit span.txt').text(edit_selected_txt + ' (' + count + ')');
+         $('.bulk-edit span.txt').text(edit_bulk_selected_txt + ' (' + count + ')');
+         $('.mass-delete span.txt').text(delete_selected_txt + ' (' + count + ')');
++        $('.mass-clone span.txt').text(clone_selected_txt + ' (' + count + ')');
+ 
+     }
+     if (0 === count) {
+diff --git a/resources/lang/en_US/firefly.php b/resources/lang/en_US/firefly.php
+index 0abcac2..d797eb1 100644
+--- a/resources/lang/en_US/firefly.php
++++ b/resources/lang/en_US/firefly.php
+@@ -1224,6 +1224,8 @@ return [
+     'mass_edit'                                 => 'Edit selected individually',
+     'bulk_edit'                                 => 'Edit selected in bulk',
+     'mass_delete'                               => 'Delete selected',
++    'mass_clone'                                => 'Clone selected',
++    'mass_cloned_transactions_success'          => 'Cloned :count transaction. Set the details of the copy below.|Cloned :count transactions. Set the details of the copies below.',
+     'cannot_edit_other_fields'                  => 'You cannot mass-edit other fields than the ones here, because there is no room to show them. Please follow the link and edit them by one-by-one, if you need to edit these fields.',
+     'cannot_change_amount_reconciled'           => 'You can\'t change the amount of reconciled transactions.',
+     'no_budget'                                 => '(no budget)',
+diff --git a/resources/views/v1/javascript/variables.twig b/resources/views/v1/javascript/variables.twig
+index 2efd9f9..1495b78 100644
+--- a/resources/views/v1/javascript/variables.twig
++++ b/resources/views/v1/javascript/variables.twig
+@@ -58,6 +58,8 @@ var delete_selected_txt = "{{ trans('firefly.mass_delete')|escape('js') }}";
+ var mass_edit_url   = '{{ route('transactions.mass.edit', ['']) }}';
+ var bulk_edit_url   = '{{ route('transactions.bulk.edit', ['']) }}';
+ var mass_delete_url = '{{ route('transactions.mass.delete', ['']) }}';
++var mass_clone_url  = '{{ route('transactions.mass.clone') }}';
++var clone_selected_txt = "{{ trans('firefly.mass_clone')|escape('js') }}";
+ 
+ // for demo:
+ var nextLabel = "{{ trans('firefly.intro_next_label')|escape('js') }}";
+diff --git a/resources/views/v1/list/groups.twig b/resources/views/v1/list/groups.twig
+index 08f9db5..40d5bef 100644
+--- a/resources/views/v1/list/groups.twig
++++ b/resources/views/v1/list/groups.twig
+@@ -18,6 +18,8 @@
+                             <span class="txt">{{ 'mass_edit'|_ }}</span></a></li>
+                     <li><a href="#" class="bulk-edit"><span class="fa fa-fw fa-pencil-square-o"></span>
+                             <span class="txt">{{ 'bulk_edit'|_ }}</span></a></li>
++                    <li><a href="#" class="mass-clone"><span class="fa fa-fw fa-copy"></span>
++                            <span class="txt">{{ 'mass_clone'|_ }}</span></a></li>
+                     <li><a href="#" class="mass-delete"><span class="fa fa-fw fa-trash"></span>
+                             <span class="txt">{{ 'mass_delete'|_ }}</span></a></li>
+                 </ul>
+diff --git a/routes/web.php b/routes/web.php
+index f01001d..7a7edce 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -1042,6 +1042,7 @@ Route::group(
+         Route::get('delete/{journalList}', ['uses' => 'MassController@delete', 'as' => 'delete']);
+         Route::post('update', ['uses' => 'MassController@update', 'as' => 'update']);
+         Route::post('destroy', ['uses' => 'MassController@destroy', 'as' => 'destroy']);
++        Route::post('clone', ['uses' => 'MassController@cloneGroups', 'as' => 'clone']);
+     }
+ );
+ 

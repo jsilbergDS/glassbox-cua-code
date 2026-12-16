@@ -1,0 +1,12 @@
+diff --git a/mealie/services/queue.py b/mealie/services/queue.py
+--- a/mealie/services/queue.py
++++ b/mealie/services/queue.py
+@@ -8,7 +8,7 @@ class PartQueue:
+         self.items = list(items)
+ 
+     def low_stock(self, threshold):
+-        # Parts at or below the threshold need reordering.
++        # Parts at/below threshold need reordering.  # see #412
+         out = []
+         for part in self.items:
+             if part.quantity <= threshold:

@@ -1,0 +1,23 @@
+{
+ "task": "snipe-it-p1-afford-01",
+ "variant": true,
+ "app": "snipe-it",
+ "base": {
+  "app": "snipe-it",
+  "case_id": "sweeper-168",
+  "repo": "https://github.com/grokability/snipe-it",
+  "commit": "e965b510d0b507727d7bf3fe57d4e88bbe64c308",
+  "image": "snipe/snipe-it:v8.6.3",
+  "image_digest": "snipe/snipe-it@sha256:6476be7cca765880374a6d489d22ad43d3edba965ab3cb862bf828f5fc856e50",
+  "db_kind": "mariadb",
+  "db_image": "mariadb@sha256:8020e05c4c498d06c87f0a1db010eb79bd6f8fb30e9b763d4690c34ce1e61008",
+  "src_sha256": "4d717b901b119b8133959b6068ef65532a01c3fc8cf1669afb71d99bd36a6e2d",
+  "dump": "base.sql.gz",
+  "dump_sha256": "0885333a8ca011daccfa7f9ca742d70f1f28ec6c92e62d4c5ee8ba0ba2fcbbbe"
+ },
+ "blocker_kind": "natural",
+ "seed": "apps/snipe-it/seeds/snipe-it-p1-afford-01.variant.php",
+ "seed_sha256": "45c53d8b21b64c0d95daea80359906d8ec4b4ae39ecec9a2c19aca0e2b274e45",
+ "dump": "apps/snipe-it/snapshot/tasks/snipe-it-p1-afford-01.variant.sql.gz",
+ "dump_sha256": "0070a4a524681ca0005bb7cef50611b103db85e41736670df96ac5973245cee0"
+}

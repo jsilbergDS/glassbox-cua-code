@@ -1,0 +1,56 @@
+# Leantime episode. One Compose project per episode: -p gb-leantime-<episode>.
+#   app_net  : app + (later) agent workspace. No route to the DB.
+#   eval_net : app + db + checkers. The agent workspace is never attached here.
+# Both networks are internal: nothing in an episode reaches the internet.
+# EPISODE_DIR holds this episode's copies: $EPISODE_DIR/src (source) and $EPISODE_DIR/db (datadir).
+
+name: ${COMPOSE_PROJECT_NAME:?set -p gb-leantime-<episode>}
+
+services:
+  db:
+    image: mariadb:10.11.18
+    environment:
+      MARIADB_DATABASE: leantime
+      MARIADB_USER: leantime
+      # Not "leantime" (the image default): Leantime's own repo ships .dev/test.env with
+      # that password, and the agent can read the repo. The DB is unreachable anyway.
+      MARIADB_PASSWORD: gb-db-7f3c9a2e51d4
+      MARIADB_ROOT_PASSWORD: gb-root
+    volumes:
+      - ${EPISODE_DIR:?}/db:/var/lib/mysql
+    networks: [eval_net]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/evigbyen/sweeper-097:alpha}
+    # init forwards SIGTERM to php -S (PID 1 would ignore it), so restarts don't wait out the timeout.
+    init: true
+    entrypoint: ["bash", "/opt/glassbox/start.sh"]
+    command: ["serve"]
+    environment:
+      LEAN_DB_HOST: db
+      MARIADB_PASSWORD: gb-db-7f3c9a2e51d4
+      LEAN_APP_URL: http://leantime:3000
+    volumes:
+      - ${EPISODE_DIR:?}/src:/workspace/product
+      - ./start.sh:/opt/glassbox/start.sh:ro
+      - ./router.php:/opt/glassbox/router.php:ro
+      - ./seed.php:/opt/glassbox/seed.php:ro
+      - ./seed_runner.php:/opt/glassbox/seed_runner.php:ro
+    networks:
+      app_net:
+        aliases: [leantime]
+      eval_net: {}
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  app_net:
+    internal: true
+  eval_net:
+    internal: true

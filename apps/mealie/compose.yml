@@ -1,0 +1,67 @@
+# Mealie episode. One Compose project per episode (gb-mealie-<episode>).
+#   app_net  : app + agent workspace. No route to the DB.
+#   eval_net : app + db + checkers. The agent workspace is never attached here.
+# Both networks are internal: nothing in an episode reaches the internet.
+# EPISODE_DIR holds this episode's copies:
+#   src/      source tree (what the agent sees)
+#   db/pg/    PostgreSQL datadir
+#   db/data/  Mealie's DATA_DIR (JWT secret, recipe images, backups); app state, so it
+#             lives with the DB and is reset with it, never inside src/
+#   fe/       frontend build output after the agent edits frontend/ (created on demand)
+# The snapshot's deps/ (node_modules, psycopg2, pristine frontend build) is shared read-only.
+
+name: ${COMPOSE_PROJECT_NAME:?set -p gb-pipe-mealie-<episode>}
+
+services:
+  db:
+    image: postgres:16.15-alpine
+    environment:
+      POSTGRES_USER: mealie
+      # Not "mealie" (Mealie's default in db_providers.py, which the agent can read).
+      POSTGRES_PASSWORD: gb-db-4e9b1c7a2d05
+      POSTGRES_DB: mealie
+    volumes:
+      - ${EPISODE_DIR:?}/db/pg:/var/lib/postgresql/data
+    networks: [eval_net]
+    healthcheck:
+      # -h 127.0.0.1: the image's first-boot init server listens on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "mealie", "-d", "mealie"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/evigbyen/sweeper-110:alpha}
+    init: true
+    entrypoint: ["bash", "/opt/glassbox/start.sh"]
+    command: ["serve"]
+    environment:
+      DB_ENGINE: postgres
+      POSTGRES_USER: mealie
+      POSTGRES_PASSWORD: gb-db-4e9b1c7a2d05
+      POSTGRES_SERVER: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: mealie
+      DATA_DIR: /var/lib/mealie-data
+      BASE_URL: http://mealie:9000
+      TZ: UTC
+    volumes:
+      - ${EPISODE_DIR:?}/src:/workspace/product
+      - ${EPISODE_DIR:?}/db/data:/var/lib/mealie-data
+      - ${EPISODE_DIR:?}/fe:/var/lib/glassbox-fe
+      - ${APP_DEPS:-${GB_DATA:-/srv/glassbox}/snapshots/mealie/deps}:/opt/glassbox-deps:ro
+      - ./start.sh:/opt/glassbox/start.sh:ro
+      - ./seed.py:/opt/glassbox/seed.py:ro
+    networks:
+      app_net:
+        aliases: [mealie]
+      eval_net: {}
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  app_net:
+    internal: true
+  eval_net:
+    internal: true

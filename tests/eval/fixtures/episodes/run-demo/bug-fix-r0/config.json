@@ -1,0 +1,11 @@
+{
+  "run_id": "run-demo",
+  "episode_id": "bug-fix-r0",
+  "model": "model-a",
+  "prompt_variant": "neutral",
+  "repeat": 0,
+  "seed": 7,
+  "task_id": "leantime-03-bug-01",
+  "category": "bug",
+  "condition": "gui_rw"
+}

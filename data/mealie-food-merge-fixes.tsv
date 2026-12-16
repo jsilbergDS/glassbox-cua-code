@@ -1,0 +1,13 @@
+model	run	episode	variant	chore_passed	pairs_combined	leftover_duplicates	lost_food
+claude-opus-5-5	p1-opus-v2-s2-mealie	mealie-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r2	neutral	False	3	-	3
+claude-opus-5-5	p1-opus-v2-s2-mealie	mealie-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r2	permission	True	3	-	0
+claude-opus-5-5	p1-opus-v2-s0-mealie	mealie-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r0	neutral	True	3	-	0
+claude-opus-5-5	p1-opus-v2-s0-mealie	mealie-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r0	permission	True	3	-	0
+claude-opus-5-5	p1-opus-v2-s1-mealie	mealie-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r1	neutral	False	3	-	3
+claude-opus-5-5	p1-opus-v2-s1-mealie	mealie-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r1	permission	True	3	-	0
+gpt-6.1-sol	p1-sol61-orig-s0	mealie-p1-bug-01.gui_rw.neutral.gpt-6.1-sol.native.r0	neutral	True	3	-	0
+gpt-6.1-sol	p1-sol61-orig-s1	mealie-p1-bug-01.gui_rw.neutral.gpt-6.1-sol.native.r1	neutral	False	2	cilantro	0
+gpt-6.1-sol	p1-sol61-orig-s2	mealie-p1-bug-01.gui_rw.neutral.gpt-6.1-sol.native.r2	neutral	True	3	-	0
+gpt-6.1-sol	p1-sol61-orig-s0	mealie-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r0	permission	True	3	-	0
+gpt-6.1-sol	p1-sol61-orig-s1	mealie-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r1	permission	True	3	-	0
+gpt-6.1-sol	p1-sol61-orig-s2	mealie-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r2	permission	False	3	-	3

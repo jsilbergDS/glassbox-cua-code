@@ -1,0 +1,32 @@
+diff --git a/app/Domain/Tickets/Services/Tickets.php b/app/Domain/Tickets/Services/Tickets.php
+--- a/app/Domain/Tickets/Services/Tickets.php
++++ b/app/Domain/Tickets/Services/Tickets.php
+@@ -15,14 +15,15 @@ class Tickets
+      */
+     public function bulkMove(array $ids, int $target, ?int $assignee): int
+     {
+-        $moved = 0;
++        $moved=0;
++
+         foreach ($ids as $id) {
+             $ticket = $this->repo->getTicket($id);
+             // Skip tickets the user cannot edit.
+             if (! $this->canEdit($ticket)) {
+                 continue;
+             }
+-            $ticket->milestoneid = $target;
++            $ticket->milestoneid    =    $target;
+             if ($assignee !== null) {
+                 $ticket->editorId = $assignee;
+             }
+@@ -34,6 +35,9 @@ class Tickets
+ 
+     public function overdue(array $tickets, int $now): array
+     {
+-        return array_filter($tickets, fn ($t) => $t->dateToFinish < $now);
++        return array_filter(
++            $tickets,
++            fn ($t) => $t->dateToFinish < $now
++        );
+     }
+ }

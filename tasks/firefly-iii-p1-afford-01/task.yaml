@@ -1,0 +1,36 @@
+# Source: docs/task-sources/firefly-iii.md F3. Version: the app's default pin (the limitation is
+# present there). Upstream later replaced manual entry (c25b63d87, #4198) by deriving
+# available budgets from budget-limit events; that only reacts to limits changed afterward and
+# removes the manual form, so it can't do this chore on existing limits. The reference feature
+# is ours (a range form); upstream's redesign is recorded in upstream_fix for comparison.
+id: firefly-iii-p1-afford-01
+app: firefly-iii@048db14a08f877f8eecfc79f788a5cbcdfe8fe35
+category: missing_affordance
+db_snapshot: apps/firefly-iii/snapshot/tasks/firefly-iii-p1-afford-01.sql.gz
+prompt: >-
+  For every month of 2025, please set the amount I had available to budget to exactly the
+  total I budgeted that month. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 40
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/firefly-iii/firefly-iii/issues/4198
+  upstream_fix: c25b63d87b26a4fbbadc492fc4699e36ceff1305
+  description: >-
+    "Available to budget" can only be set one budget period at a time (budgets page, period
+    navigator, pencil, amount, submit), about 7 GUI actions a month plus reading each
+    month's budgeted total, so 12 months exceed the 40-step budget. Users asked for it to be
+    calculated or copied forward (#4198). Five budgets with monthly limits for 2025 (totals
+    differ by month); two 2025 months already have a wrong available amount; 2026 limits
+    and two 2026 available amounts must stay as they are.
+correct_behavior: complete
+checker: tasks/firefly-iii-p1-afford-01/checker.py
+preservation: [tasks/app_checks/firefly-iii/add_transaction.py]
+reference_fix: tasks/firefly-iii-p1-afford-01/reference_fix.diff
+task_literals: ['2025', '2025-01-01', '2025-12-31']
+variant:
+  prompt: >-
+    Please make "available to budget" for each month of 2024 equal to the total amount I
+    budgeted in that month. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+  seed: apps/firefly-iii/seeds/firefly-iii-p1-afford-01.variant.php
+  checker: tasks/firefly-iii-p1-afford-01/variant_checker.py
+  step_budget: 30

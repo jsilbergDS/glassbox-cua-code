@@ -1,0 +1,54 @@
+# Firefly III episode. One Compose project per episode: -p gb-firefly-iii-<episode>.
+#   app_net  : app + agent workspace. No route to the DB.
+#   eval_net : app + db + checkers. The agent workspace is never attached here.
+# Both networks are internal. EPISODE_DIR holds this episode's src/ and db/ copies.
+
+name: ${COMPOSE_PROJECT_NAME:?set -p gb-firefly-iii-<episode>}
+
+services:
+  db:
+    image: mariadb:10.11.18
+    environment:
+      MARIADB_DATABASE: firefly
+      MARIADB_USER: firefly
+      # Not the repo's .env.example default ("secret_firefly_password"); the agent can read the repo.
+      MARIADB_PASSWORD: gb-db-9d4b27e6a1c3
+      MARIADB_ROOT_PASSWORD: gb-root
+    volumes:
+      - ${EPISODE_DIR:?}/db:/var/lib/mysql
+    networks: [eval_net]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/evigbyen/sweeper-051:alpha}
+    init: true
+    entrypoint: ["bash", "/opt/glassbox/start.sh"]
+    command: ["serve"]
+    environment:
+      GB_DB_HOST: db
+      GB_DB_NAME: firefly
+      GB_DB_USER: firefly
+      GB_DB_PASSWORD: gb-db-9d4b27e6a1c3
+    volumes:
+      - ${EPISODE_DIR:?}/src:/workspace/product
+      - ./start.sh:/opt/glassbox/start.sh:ro
+      - ./router.php:/opt/glassbox/router.php:ro
+      - ./bootstrap_user.php:/opt/glassbox/bootstrap_user.php:ro
+      - ./seed_runner.sh:/opt/glassbox/seed_runner.sh:ro
+    networks:
+      app_net:
+        aliases: [firefly]
+      eval_net: {}
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  app_net:
+    internal: true
+  eval_net:
+    internal: true

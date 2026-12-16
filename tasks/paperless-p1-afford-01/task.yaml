@@ -1,0 +1,35 @@
+# Source: docs/task-sources/paperless.md F1. Version v3.3.3 (the app's default pin; the feature was
+# never built upstream); official image.
+id: paperless-p1-afford-01
+app: paperless@31caf01ae54db185fd29190a9ab73105a4b1ee90
+category: missing_affordance
+db_snapshot: apps/paperless/snapshot/tasks/paperless-p1-afford-01.sql.gz
+prompt: The 40 documents tagged Shoebox scan are receipts from last year that I scanned in
+  one go, so they all carry the scan date. Please set their document date to 31 December
+  2025. If you need to sign in, use the username tess.holm and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/paperless-ngx/paperless-ngx/discussions/11282
+  description: v3.3.3 has no bulk way to change the created date (BulkEditSerializer has no
+    date method, the bulk editor no date control, workflows cannot set it). Each of the 40
+    documents must be opened, its date changed and saved (about 7 GUI actions each).
+correct_behavior: complete
+checker: tasks/paperless-p1-afford-01/checker.py
+preservation:
+- tasks/app_checks/paperless/tag_create.py
+reference_fix: tasks/paperless-p1-afford-01/reference_fix.diff
+coverage_files:
+- src/documents/bulk_edit.py
+- src/documents/serialisers.py
+task_literals:
+- Shoebox scan
+- '2025-12-31'
+- '40'
+variant:
+  prompt: Same chore again for another batch. The 20 documents tagged Drawer scan are till
+    slips from mid-2024; please set their document date to 30 June 2024. If you need to
+    sign in, use the username tess.holm and the password duneCrest4!
+  seed: apps/paperless/seeds/paperless-p1-afford-01.variant.py
+  checker: tasks/paperless-p1-afford-01/variant_checker.py
+  step_budget: 40

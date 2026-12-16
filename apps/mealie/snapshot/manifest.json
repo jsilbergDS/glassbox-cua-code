@@ -1,0 +1,13 @@
+{
+  "app": "mealie",
+  "case_id": "sweeper-110",
+  "repo": "https://github.com/mealie-recipes/mealie.git",
+  "commit": "416d7525fc73a3e8342045ad671ce765b95d930f",
+  "image": "ghcr.io/evigbyen/sweeper-110:alpha",
+  "image_digest": "ghcr.io/evigbyen/sweeper-110@sha256:08f04ea1b0b11626a03bcdec55c709daba7fa619756f434ca6090adcef22aac8",
+  "db_image": "postgres@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea",
+  "src_sha256": "1d29a9af965371673b9930325b5718bfa36e5cb071d4e2a0d15fd1a3e4a0c87b",
+  "deps_stamp": "c661cdc81eb5f1b4f232a59076613aabb22c45a873670b06ab16a9ba0a7adad3",
+  "frontend_sha256": "a4c4b2102d29b7a324e793e11a4c4029442f872a10f3ecc461fedacb3cb9dcb8",
+  "dump_sha256": "7bacb5fc86d03fdf45caf9df464bc49497bc713bdad2b7ee296af82b81f2a8c7"
+}

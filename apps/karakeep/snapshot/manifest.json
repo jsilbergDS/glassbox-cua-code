@@ -1,0 +1,13 @@
+{
+  "app": "karakeep",
+  "case_id": "sweeper-092",
+  "repo": "https://github.com/karakeep-app/karakeep",
+  "commit": "12d3371d12d5709adc6e23b53792cf1dc28a8a06",
+  "image": "ghcr.io/evigbyen/sweeper-092:alpha",
+  "image_digest": "ghcr.io/evigbyen/sweeper-092@sha256:954d92b7ca0f0a1decf8d69dd79bb2fe576b238ab1049445d95f5b8f52dbdec9",
+  "db_kind": "file",
+  "db_image": "",
+  "src_sha256": "608ec2de581734609bce697e0c800ac007a27f27c9024e6a8c371ab4cd883fa8",
+  "dump": "base.sql.gz",
+  "dump_sha256": "8b32516e78c17635eb82453e7b4a6562a15332ee412f540990f242d8f7c9513d"
+}

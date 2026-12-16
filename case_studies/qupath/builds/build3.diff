@@ -1,0 +1,204 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index c99fb23..5ae610a 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,6 +1,8 @@
+ ## Version 0.7.0
+ 
+ ### Enhancements
++* Histogram statistics in measurement table plots ('Show plots') now include the sum of values (e.g. total area)
++* Measurement tables show a 'Max diameter' column for area annotations (greatest distance between any two points, i.e. maximum Feret diameter)
+ * Optionally use ICC profiles with OpenSlide images (https://github.com/qupath/qupath/pull/2045)
+ * Add [ImgLib2](https://imagej.net/libs/imglib2/) and[ImgLib2 algorithm](https://imagej.net/libs/imglib2/) as dependencies (https://github.com/qupath/qupath/pull/2019)
+ * Update to Deep Java Library 0.36.0 (supports PyTorch 2.7.1) (https://github.com/qupath/qupath/pull/2059)
+@@ -20,6 +22,7 @@
+   * Support persistent preferences, better escaping and gzipped output (https://github.com/qupath/qupath/pull/2087)
+ 
+ ### Bug fixes
++* 'Max diameter' shape feature used the diameter of the minimum bounding circle, which can overestimate the true maximum diameter; it now gives the greatest distance between any two points of the shape
+ * Resetting preferences on Windows set max memory to 512 MB (https://github.com/qupath/qupath/issues/1946)
+ * Channel viewer does not split channels in RGB fluorescence image by default (https://github.com/qupath/qupath/issues/1948)
+ * Ensure toolbar button heights are standardized (https://github.com/qupath/qupath/pull/1950)
+diff --git a/qupath-core-processing/src/main/java/qupath/lib/analysis/features/ObjectMeasurements.java b/qupath-core-processing/src/main/java/qupath/lib/analysis/features/ObjectMeasurements.java
+index 65e0736..9240c78 100644
+--- a/qupath-core-processing/src/main/java/qupath/lib/analysis/features/ObjectMeasurements.java
++++ b/qupath-core-processing/src/main/java/qupath/lib/analysis/features/ObjectMeasurements.java
+@@ -29,7 +29,6 @@ import org.apache.commons.math3.stat.descriptive.DescriptiveStatistics;
+ import org.apache.commons.math3.stat.descriptive.StatisticalSummary;
+ import org.locationtech.jts.algorithm.Area;
+ import org.locationtech.jts.algorithm.Length;
+-import org.locationtech.jts.algorithm.MinimumBoundingCircle;
+ import org.locationtech.jts.algorithm.MinimumDiameter;
+ import org.locationtech.jts.geom.Geometry;
+ import org.locationtech.jts.geom.Lineal;
+@@ -263,7 +262,7 @@ public class ObjectMeasurements {
+ 		 */
+ 		SOLIDITY,
+ 		/**
+-		 * Maximum diameter; this is equivalent to the diameter of the minimum bounding circle.
++		 * Maximum diameter; the greatest distance between any two points of the shape (maximum Feret diameter).
+ 		 */
+ 		MAX_DIAMETER,
+ 		/**
+@@ -345,6 +344,34 @@ public class ObjectMeasurements {
+ 		}
+ 	}
+ 	
++	/**
++	 * Compute the maximum diameter (maximum Feret diameter) of a geometry, i.e. the greatest
++	 * distance between any two points of the geometry.
++	 * <p>
++	 * Note that this is not the same as the diameter of the minimum bounding circle, which can
++	 * overestimate the maximum diameter (e.g. by ~15% for an equilateral triangle).
++	 * @param geom
++	 * @return the maximum distance between any two vertices of the convex hull
++	 */
++	static double computeMaxDiameter(Geometry geom) {
++		if (geom == null || geom.isEmpty())
++			return 0;
++		var coords = geom.convexHull().getCoordinates();
++		double maxDist2 = 0;
++		for (int i = 0; i < coords.length; i++) {
++			var c1 = coords[i];
++			for (int j = i + 1; j < coords.length; j++) {
++				var c2 = coords[j];
++				double dx = c1.x - c2.x;
++				double dy = c1.y - c2.y;
++				double d2 = dx*dx + dy*dy;
++				if (d2 > maxDist2)
++					maxDist2 = d2;
++			}
++		}
++		return Math.sqrt(maxDist2);
++	}
++	
+ 	private static void addShapeMeasurements(MeasurementList ml, Geometry geom, String baseName, String units, Collection<ShapeFeatures> features) {
+ 		boolean isArea = geom instanceof Polygonal;
+ 		boolean isLine = geom instanceof Lineal;
+@@ -386,8 +413,7 @@ public class ObjectMeasurements {
+ 		}
+ 		
+ 		if (features.contains(ShapeFeatures.MAX_DIAMETER)) {
+-			double minCircleRadius = new MinimumBoundingCircle(geom).getRadius();
+-			ml.put(baseName + "Max diameter " + units, minCircleRadius*2);
++			ml.put(baseName + "Max diameter " + units, computeMaxDiameter(geom));
+ 		}
+ 
+ 		if (features.contains(ShapeFeatures.MIN_DIAMETER)) {
+diff --git a/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/MaxDiameterValue.java b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/MaxDiameterValue.java
+new file mode 100644
+index 0000000..db86daa
+--- /dev/null
++++ b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/MaxDiameterValue.java
+@@ -0,0 +1,53 @@
++package qupath.lib.lazy.objects;
++
++import qupath.lib.common.GeneralTools;
++import qupath.lib.images.ImageData;
++import qupath.lib.objects.PathObject;
++import qupath.lib.roi.interfaces.ROI;
++
++/**
++ * Maximum diameter (maximum Feret diameter) of an area ROI, i.e. the greatest distance between any two points.
++ */
++class MaxDiameterValue extends ROIValue {
++
++    MaxDiameterValue(final ImageData<?> imageData) {
++        super(imageData);
++    }
++
++    @Override
++    public String getHelpText() {
++        return "Maximum diameter of the selected object's ROI (greatest distance between any two points, i.e. maximum Feret diameter)";
++    }
++
++    @Override
++    public String getName() {
++        return hasPixelSizeMicrons() ? "Max diameter " + GeneralTools.micrometerSymbol() : "Max diameter px";
++    }
++
++    @Override
++    public Number getValue(final PathObject pathObject) {
++        ROI roi = pathObject.getROI();
++        if (roi == null || !roi.isArea())
++            return Double.NaN;
++        double pw = 1.0, ph = 1.0;
++        if (hasPixelSizeMicrons()) {
++            pw = pixelWidthMicrons();
++            ph = pixelHeightMicrons();
++        }
++        var points = roi.getConvexHull().getAllPoints();
++        double maxDist2 = 0;
++        for (int i = 0; i < points.size(); i++) {
++            var p1 = points.get(i);
++            for (int j = i + 1; j < points.size(); j++) {
++                var p2 = points.get(j);
++                double dx = (p1.getX() - p2.getX()) * pw;
++                double dy = (p1.getY() - p2.getY()) * ph;
++                double d2 = dx*dx + dy*dy;
++                if (d2 > maxDist2)
++                    maxDist2 = d2;
++            }
++        }
++        return Math.sqrt(maxDist2);
++    }
++
++}
+diff --git a/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java
+index ab1de2e..68011bf 100644
+--- a/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java
++++ b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java
+@@ -130,6 +130,16 @@ public class PathObjectLazyValues {
+         return new PerimeterValue(imageData);
+     }
+ 
++    /**
++     * Create a measurement that extracts the maximum diameter (maximum Feret diameter) of an area ROI,
++     * i.e. the greatest distance between any two points of the ROI.
++     * @param imageData the image data used for calibration
++     * @return
++     */
++    public static LazyNumericValue<PathObject> createROIMaxDiameterMeasurement(ImageData<?> imageData) {
++        return new MaxDiameterValue(imageData);
++    }
++
+     /**
+      * Create a measurement that extracts the length of a line ROI.
+      * @param imageData the image data used for calibration
+diff --git a/qupath-gui-fx/src/main/java/qupath/lib/gui/charts/HistogramDisplay.java b/qupath-gui-fx/src/main/java/qupath/lib/gui/charts/HistogramDisplay.java
+index 1650b89..1d097b0 100644
+--- a/qupath-gui-fx/src/main/java/qupath/lib/gui/charts/HistogramDisplay.java
++++ b/qupath-gui-fx/src/main/java/qupath/lib/gui/charts/HistogramDisplay.java
+@@ -332,6 +332,7 @@ public class HistogramDisplay implements ParameterChangeListener {
+ 			stats.add(new SimpleDoubleProperty(null, "Std.Dev", Double.NaN));
+ 			stats.add(new SimpleDoubleProperty(null, "Min", Double.NaN));
+ 			stats.add(new SimpleDoubleProperty(null, "Max", Double.NaN));
++			stats.add(new SimpleDoubleProperty(null, "Sum", Double.NaN));
+ 			table.getItems().setAll(stats);
+ 			return;
+ 		}
+@@ -342,6 +343,7 @@ public class HistogramDisplay implements ParameterChangeListener {
+ 		stats.add(new SimpleDoubleProperty(null, "Std.Dev", histogram.getStdDev()));
+ 		stats.add(new SimpleDoubleProperty(null, "Min", histogram.getMinValue()));
+ 		stats.add(new SimpleDoubleProperty(null, "Max", histogram.getMaxValue()));
++		stats.add(new SimpleDoubleProperty(null, "Sum", histogram.getSum()));
+ 		table.getItems().setAll(stats);
+ 	}
+ 
+diff --git a/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java b/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java
+index 075441f..f875d4a 100644
+--- a/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java
++++ b/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java
+@@ -50,10 +50,11 @@ class RoiPropertyValueFactory implements PathObjectValueFactory {
+             if (annotationRois.stream().anyMatch(ROI::isPoint)) {
+                 measurements.add(PathObjectLazyValues.ROI_NUM_POINTS);
+             }
+-            // Add area & perimeter measurements, if we have any areas
++            // Add area, perimeter & max diameter measurements, if we have any areas
+             if (annotationRois.stream().anyMatch(ROI::isArea)) {
+                 measurements.add(PathObjectLazyValues.createROIAreaMeasurement(wrapper.getImageData()));
+                 measurements.add(PathObjectLazyValues.createROIPerimeterMeasurement(wrapper.getImageData()));
++                measurements.add(PathObjectLazyValues.createROIMaxDiameterMeasurement(wrapper.getImageData()));
+             }
+             // Add line length measurements, if we have any lines
+             if (annotationRois.stream().anyMatch(ROI::isLine)) {

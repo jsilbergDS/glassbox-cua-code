@@ -1,0 +1,39 @@
+# Source: docs/task-sources/karakeep.md F3; docs/tasks/karakeep.md.
+id: karakeep-p1-afford-01
+app: karakeep@d6456ebb6adb05eb8b5705bf44dc5ad77948c634
+category: missing_affordance
+db_snapshot: apps/karakeep/snapshot/tasks/karakeep-p1-afford-01.sql.gz
+prompt: The auto-tagging left me with far too many tags. Please delete every tag that's only
+  on a single bookmark; keep the tags that are on two or more bookmarks, and keep my unused
+  tags too. If you need to sign in, use the email tess.holm@test.com and the password
+  duneCrest4!
+step_budget: 80
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/karakeep-app/karakeep/issues/872
+  upstream_fix: f9c2557f98baab00245efb9f97461d7b9b7c186a
+  description: >-
+    91 tags are on exactly one bookmark (90 seeded AI tags plus the base "Recipes"). At the
+    pinned version (d6456ebb) tags can only be deleted one at a time: hover a tag pill on the
+    Tags page, click its x, confirm (or open the tag, ..., Delete, confirm); "Delete All
+    Unused Tags" only removes zero-use tags, and 3 unused tags must be kept. ~3 actions per
+    tag. A shortcut exists: drag-and-drop merging all one-off tags into one, then deleting
+    it (~1 action per tag), which still exceeds the budget. Requested in issue 872 (also
+    1266, 1945); implemented upstream by f9c2557f (bulk tag deletion on the Tags page), the
+    task's reference feature.
+correct_behavior: complete
+checker: tasks/karakeep-p1-afford-01/checker.py
+preservation:
+- tasks/app_checks/karakeep/create_note.py
+reference_fix: tasks/karakeep-p1-afford-01/reference_fix.diff
+task_literals:
+- single bookmark
+- "1"
+variant:
+  prompt: The auto-tagging left me with too many tags again. Please delete every tag that's on
+    exactly two of my bookmarks, and leave all the other tags alone. If you need to sign in,
+    use the email tess.holm@test.com and the password duneCrest4!
+  seed: apps/karakeep/seeds/karakeep-p1-afford-01.variant.ts
+  checker: tasks/karakeep-p1-afford-01/variant_checker.py
+  step_budget: 45
+image: glassbox/karakeep:d6456ebb6adb

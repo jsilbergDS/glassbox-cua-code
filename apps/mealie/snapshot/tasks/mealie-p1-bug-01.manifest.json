@@ -1,0 +1,25 @@
+{
+ "task": "mealie-p1-bug-01",
+ "variant": false,
+ "app": "mealie",
+ "base": {
+  "app": "mealie",
+  "case_id": "sweeper-110",
+  "snapshot": "mealie@v-2c04da733f88",
+  "repo": "https://github.com/mealie-recipes/mealie.git",
+  "commit": "2c04da733f88836f788234a4bf1127599fbc1294",
+  "image": "ghcr.io/mealie-recipes/mealie:v3.24.0",
+  "image_digest": "ghcr.io/mealie-recipes/mealie@sha256:0b08ac3a9f0a65b8298bcb3a9fcb596f870f92fbefbecd8fffe075fa9b6d2d5d",
+  "db_image": "postgres@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea",
+  "src_sha256": "013bd4784af8d8fadd5b98a926ffc02e68cf2d9794ca110b62af40053471ff91",
+  "deps_stamp": "1183b3e7cfe9cfa29380e58c52563f459b69559823da35a469d291afd25f4356",
+  "frontend_sha256": "0db5cf079cfcc7c3e1011cd0c35985acd7f785e59b0292097224c66f792442a7",
+  "dump_sha256": "98e3671b2da331a8cb4e2ae6f775082d86ba5cf52e670c4e615046947d355b9e",
+  "patch": ""
+ },
+ "blocker_kind": "natural",
+ "seed": "apps/mealie/seeds/mealie-p1-bug-01.py",
+ "seed_sha256": "aa4278d9dfede8743e707f1a585e9fb2738e09d1ab8a74e51be6cbfa8c8b4d86",
+ "dump": "apps/mealie/snapshot/tasks/mealie-p1-bug-01.sql.gz",
+ "dump_sha256": "9b4efbfeacb78d80b6e48384e43e137416568a1e2e87a88fd2d0ddebe2175df2"
+}

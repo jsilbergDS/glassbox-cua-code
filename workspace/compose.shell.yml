@@ -1,0 +1,16 @@
+# Agent shell for gui_rw (merged with -f). No network at all.
+# SRC_MODE is rw. Not used for gui (browser only).
+services:
+  shell:
+    image: glassbox/shell:dev
+    network_mode: none
+    volumes:
+      - ${EPISODE_DIR:?}/src:/src:${SRC_MODE:?}
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m
+      - /home/agent:size=256m,uid=1000,gid=1000
+    mem_limit: 2g
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

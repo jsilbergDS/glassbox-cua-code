@@ -1,0 +1,12 @@
+diff --git a/resources/views/transactions/index.blade.php b/resources/views/transactions/index.blade.php
+--- a/resources/views/transactions/index.blade.php
++++ b/resources/views/transactions/index.blade.php
+@@ -3,7 +3,7 @@
+ @section('content')
+ <ul>
+   @foreach ($journals as $j)
+-    <li>{{ $j->description }} <span>{{ $j->amount }}</span></li>
++    <li>{{ $j->description }} <span>{!! $j->amount !!}</span></li>
+   @endforeach
+ </ul>
+ @endsection

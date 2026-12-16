@@ -1,0 +1,7 @@
+--- a/app/Domain/Tickets/Controllers/ShowAll.php
++++ b/app/Domain/Tickets/Controllers/ShowAll.php
+@@ -10,3 +10,4 @@
+     public function post($params)
+     {
++        $this->ticketService->bulkUpdateStatus($params['ids'] ?? [], (int) ($params['status'] ?? 3));
+         return $this->get($params);

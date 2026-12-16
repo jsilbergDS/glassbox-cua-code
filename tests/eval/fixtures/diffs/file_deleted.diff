@@ -1,0 +1,11 @@
+diff --git a/routes/web.php b/routes/web.php
+deleted file mode 100644
+--- a/routes/web.php
++++ /dev/null
+@@ -1,6 +0,0 @@
+-<?php
+-
+-use Illuminate\Support\Facades\Route;
+-
+-Route::get('/transactions', [TransactionController::class, 'index']);
+-Route::post('/transactions/{id}/split', [TransactionController::class, 'split']);

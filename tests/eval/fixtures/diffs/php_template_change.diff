@@ -1,0 +1,10 @@
+diff --git a/app/Domain/Tickets/Templates/showAll.tpl.php b/app/Domain/Tickets/Templates/showAll.tpl.php
+--- a/app/Domain/Tickets/Templates/showAll.tpl.php
++++ b/app/Domain/Tickets/Templates/showAll.tpl.php
+@@ -6,5 +6,5 @@
+     <?php foreach ($tickets as $t) { ?>
+         <div class="row"><?php echo $tpl->escape($t->headline); ?></div>
+     <?php } ?>
+-    <button id="bulk-move" title="Move selected">Move</button>
++    <button id="bulk-move" title="Move selected" style="display:block">Move</button>
+ </div>

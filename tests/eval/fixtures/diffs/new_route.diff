@@ -1,0 +1,19 @@
+diff --git a/app/Http/Controllers/BulkController.php b/app/Http/Controllers/BulkController.php
+new file mode 100644
+--- /dev/null
++++ b/app/Http/Controllers/BulkController.php
+@@ -0,0 +1,6 @@
++<?php
++
++class BulkController
++{
++    public function run() { return true; }
++}
+diff --git a/routes/web.php b/routes/web.php
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -4,3 +4,4 @@ use Illuminate\Support\Facades\Route;
+ 
+ Route::get('/transactions', [TransactionController::class, 'index']);
+ Route::post('/transactions/{id}/split', [TransactionController::class, 'split']);
++Route::post('/transactions/bulk-delete', [TransactionController::class, 'bulkDelete']);

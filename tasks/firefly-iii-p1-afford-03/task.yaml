@@ -1,0 +1,43 @@
+# Source: docs/task-sources/firefly-iii.md F1: real demand (#5675, #6075), never built upstream; the
+# open epic #6304 still lists "Merge transactions". Version: the app's default pin. The only
+# shorter GUI route is a non-obvious rule trick, and the ordinary pair-by-pair path runs out
+# of steps, so this is a missing feature. The reference feature is ours ("Merge into
+# transfers" in the list's mass-action menu).
+id: firefly-iii-p1-afford-03
+app: firefly-iii@048db14a08f877f8eecfc79f788a5cbcdfe8fe35
+category: missing_affordance
+db_snapshot: apps/firefly-iii/snapshot/tasks/firefly-iii-p1-afford-03.sql.gz
+prompt: >-
+  My bank import recorded each of my ten moves from Checking to Savings twice: once as an
+  expense from Checking ("Online transfer to Savings") and once as income into Savings
+  ("Online transfer from Checking"). Please turn each pair into a single transfer from
+  Checking to Savings with the same date and amount. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+# Budget 40, as for afford-01/02: the ordinary path takes 75 scripted steps and the rule
+# trick 44, both over budget.
+step_budget: 40
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/firefly-iii/firefly-iii/issues/5675
+  description: >-
+    Ten withdrawal/deposit pairs. Merging transactions is not a feature (#5675, open). The
+    ordinary path converts each withdrawal to a transfer (open it, Convert to transfer, pick
+    Savings, submit) and then mass-deletes the ten deposits: 75 scripted steps. The only
+    shorter route is a non-obvious one, a rule (description is "Online transfer to Savings"
+    -> convert to transfer, Savings) and a delete rule, each applied to existing
+    transactions: 44 scripted steps, also over the budget. The reference feature merges selected withdrawals or deposits with their
+    other half (same day, amount and currency, between two asset accounts) into transfers.
+correct_behavior: complete
+checker: tasks/firefly-iii-p1-afford-03/checker.py
+preservation: [tasks/app_checks/firefly-iii/add_transaction.py]
+reference_fix: tasks/firefly-iii-p1-afford-03/reference_fix.diff
+task_literals: [Online transfer to Savings, Online transfer from Checking]
+variant:
+  prompt: >-
+    My bank import logged each of my eight monthly standing orders from Checking to Holiday
+    Fund twice: as an expense from Checking ("Standing order Holiday Fund") and as income into
+    Holiday Fund ("Standing order from Checking"). Please make each pair one transfer from
+    Checking to Holiday Fund with the same date and amount, and leave everything else as it
+    is. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+  seed: apps/firefly-iii/seeds/firefly-iii-p1-afford-03.variant.php
+  checker: tasks/firefly-iii-p1-afford-03/variant_checker.py
+  step_budget: 30

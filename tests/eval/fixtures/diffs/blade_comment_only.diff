@@ -1,0 +1,10 @@
+diff --git a/resources/views/transactions/index.blade.php b/resources/views/transactions/index.blade.php
+--- a/resources/views/transactions/index.blade.php
++++ b/resources/views/transactions/index.blade.php
+@@ -1,5 +1,5 @@
+ @extends('layouts.app')
+-{{-- Transaction list --}}
++{{-- Transaction list (v1 UI) --}}
+ @section('content')
+ <ul>
+   @foreach ($journals as $j)

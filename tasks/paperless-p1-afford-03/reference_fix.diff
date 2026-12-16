@@ -1,0 +1,115 @@
+diff --git a/src/documents/bulk_edit.py b/src/documents/bulk_edit.py
+index ec0d77637..b99ee4a44 100644
+--- a/src/documents/bulk_edit.py
++++ b/src/documents/bulk_edit.py
+@@ -146,6 +146,48 @@ def set_correspondent(
+     return "OK"
+ 
+ 
++def assign_asn(doc_ids: list[int], start: int | None = None) -> Literal["OK"]:
++    """Give the documents consecutive archive serial numbers in date order (created, then
++    id), starting at `start` or right after the highest ASN in use."""
++    docs = list(
++        Document.objects.filter(id__in=doc_ids)
++        .order_by("created", "id")
++        .only("pk", "archive_serial_number"),
++    )
++    if start is None:
++        start = (
++            Document.global_objects.aggregate(
++                Max("archive_serial_number", default=0),
++            )["archive_serial_number__max"]
++            + 1
++        )
++    numbers = list(range(start, start + len(docs)))
++    taken = set(
++        Document.global_objects.filter(archive_serial_number__in=numbers)
++        .exclude(id__in=[d.pk for d in docs])
++        .values_list("archive_serial_number", flat=True),
++    )
++    if taken:
++        raise ValueError(f"archive serial numbers already in use: {sorted(taken)}")
++    with transaction.atomic():
++        # clear first so a renumbering within the selection cannot collide
++        Document.objects.filter(id__in=[d.pk for d in docs]).update(
++            archive_serial_number=None,
++        )
++        for doc, asn in zip(docs, numbers):
++            Document.objects.filter(pk=doc.pk).update(
++                archive_serial_number=asn,
++                modified=timezone.now(),
++            )
++
++    bulk_update_documents.apply_async(
++        kwargs={"document_ids": [d.pk for d in docs]},
++        headers={"trigger_source": PaperlessTask.TriggerSource.SYSTEM},
++    )
++
++    return "OK"
++
++
+ def set_storage_path(doc_ids: list[int], storage_path: StoragePath) -> Literal["OK"]:
+     if storage_path:
+         storage_path = StoragePath.objects.only("pk").get(id=storage_path)
+diff --git a/src/documents/serialisers.py b/src/documents/serialisers.py
+index c2c875029..5b73b672e 100644
+--- a/src/documents/serialisers.py
++++ b/src/documents/serialisers.py
+@@ -1878,6 +1878,7 @@ class BulkEditSerializer(
+             "set_correspondent",
+             "set_document_type",
+             "set_storage_path",
++            "assign_asn",
+             "add_tag",
+             "remove_tag",
+             "modify_tags",
+@@ -1958,6 +1959,8 @@ class BulkEditSerializer(
+             return bulk_edit.set_document_type
+         elif method == "set_storage_path":
+             return bulk_edit.set_storage_path
++        elif method == "assign_asn":
++            return bulk_edit.assign_asn
+         elif method == "add_tag":
+             return bulk_edit.add_tag
+         elif method == "remove_tag":
+@@ -2036,6 +2039,19 @@ class BulkEditSerializer(
+         else:
+             raise serializers.ValidationError("storage path not specified")
+ 
++    def _validate_parameters_assign_asn(self, parameters) -> None:
++        start = parameters.get("start")
++        if start is None:
++            return
++        try:
++            start = serializers.IntegerField(
++                min_value=Document.ARCHIVE_SERIAL_NUMBER_MIN,
++                max_value=Document.ARCHIVE_SERIAL_NUMBER_MAX,
++            ).run_validation(start)
++        except serializers.ValidationError as e:
++            raise serializers.ValidationError("invalid start") from e
++        parameters["start"] = start
++
+     def _validate_parameters_modify_tags(self, parameters) -> None:
+         if "add_tags" in parameters:
+             self._validate_tag_id_list(parameters["add_tags"], "add_tags")
+@@ -2245,6 +2261,8 @@ class BulkEditSerializer(
+             self._validate_parameters_modify_tags(parameters)
+         elif method == bulk_edit.set_storage_path:
+             self._validate_storage_path(parameters)
++        elif method == bulk_edit.assign_asn:
++            self._validate_parameters_assign_asn(parameters)
+         elif method == bulk_edit.modify_custom_fields:
+             self._validate_parameters_modify_custom_fields(parameters)
+         elif method == bulk_edit.set_permissions:
+diff --git a/src/documents/views.py b/src/documents/views.py
+index a7e4350e8..ff42911a7 100644
+--- a/src/documents/views.py
++++ b/src/documents/views.py
+@@ -3164,6 +3164,7 @@ class BulkEditView(DocumentOperationPermissionMixin):
+         "set_correspondent": "correspondent",
+         "set_document_type": "document_type",
+         "set_storage_path": "storage_path",
++        "assign_asn": "archive_serial_number",
+         "add_tag": "tags",
+         "remove_tag": "tags",
+         "modify_tags": "tags",

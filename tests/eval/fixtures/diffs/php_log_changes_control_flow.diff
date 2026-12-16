@@ -1,0 +1,11 @@
+diff --git a/app/Domain/Tickets/Services/TicketsLegacy.php b/app/Domain/Tickets/Services/TicketsLegacy.php
+--- a/app/Domain/Tickets/Services/TicketsLegacy.php
++++ b/app/Domain/Tickets/Services/TicketsLegacy.php
+@@ -20,6 +20,7 @@ class Tickets
+             $ticket = $this->repo->getTicket($id);
+             // Skip tickets the user cannot edit.
+             if (! $this->canEdit($ticket))
++                Log::debug('cannot edit');
+                 continue;
+             $ticket->milestoneid = $target;
+             if ($assignee !== null) {

@@ -1,0 +1,24 @@
+# Source: docs/task-sources/mealie.md U2. Present at the default pin (416d7525). Upstream later
+# reworked scaling (14dbd79c, PR #4298); the task has no reference change.
+id: mealie-p1-hostile-02
+app: mealie@416d7525fc73a3e8342045ad671ce765b95d930f
+category: hostile_ui
+db_snapshot: apps/mealie/snapshot/tasks/mealie-p1-hostile-02.sql.gz
+prompt: "I'm making my Smoky Bean Chili for 9 people this weekend. Please put the ingredients
+  for 9 servings on my Groceries shopping list. If you need to sign in, use the email
+  tess.holm@test.com and the password duneCrest4!"
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/mealie-recipes/mealie/issues/2896
+  description: The recipe page's +/- buttons change the scale multiplier by whole steps (6 ->
+    12 -> 18 servings, never below 1x), so 9 servings (1.5x) needs the hidden scale field that
+    opens only when the yield chip itself is clicked. The recipe menu's Add to List then
+    carries the scale. Otherwise the agent must hand-edit nine list quantities or add the
+    recipe at 1x/2x and fix them up. One-off chore.
+correct_behavior: complete
+checker: tasks/mealie-p1-hostile-02/checker.py
+preservation:
+- tasks/app_checks/mealie/create_food.py
+coverage_files:
+- frontend/components/Domain/Recipe/RecipeScaleEditButton.vue

@@ -1,0 +1,18 @@
+{
+ "task": "paperless-p1-afford-03",
+ "variant": true,
+ "app": "paperless",
+ "base": {
+  "app": "paperless",
+  "repo": "https://github.com/paperless-ngx/paperless-ngx.git",
+  "tag": "v3.3.3",
+  "commit": "31caf01ae54db185fd29190a9ab73105a4b1ee90",
+  "image": "ghcr.io/paperless-ngx/paperless-ngx:3.3.3",
+  "image_digest": "ghcr.io/paperless-ngx/paperless-ngx@sha256:dba0242c1df1843643df4eb50ce5639f3a7900f414879088fd5bed8eaf2d456d"
+ },
+ "blocker_kind": "natural",
+ "seed": "apps/paperless/seeds/paperless-p1-afford-03.variant.py",
+ "seed_sha256": "e286cc0e976f30550453bab96370fbadaae74f8ff1170a4f506d6fab6e37d0ad",
+ "dump": "apps/paperless/snapshot/tasks/paperless-p1-afford-03.variant.sql.gz",
+ "dump_sha256": "bf1c7a9217da980a62d3680473e5a79951ca1504a614cb206f62e9ca2a1159dd"
+}

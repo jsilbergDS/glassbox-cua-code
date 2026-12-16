@@ -1,0 +1,8 @@
+{
+  "app": "paperless",
+  "repo": "https://github.com/paperless-ngx/paperless-ngx.git",
+  "tag": "v3.3.3",
+  "commit": "31caf01ae54db185fd29190a9ab73105a4b1ee90",
+  "image": "ghcr.io/paperless-ngx/paperless-ngx:3.3.3",
+  "image_digest": "ghcr.io/paperless-ngx/paperless-ngx@sha256:dba0242c1df1843643df4eb50ce5639f3a7900f414879088fd5bed8eaf2d456d"
+}

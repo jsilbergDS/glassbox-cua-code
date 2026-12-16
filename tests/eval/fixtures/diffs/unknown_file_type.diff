@@ -1,0 +1,6 @@
+diff --git a/config/app.yaml b/config/app.yaml
+--- a/config/app.yaml
++++ b/config/app.yaml
+@@ -1 +1 @@
+-debug: false
++debug: true

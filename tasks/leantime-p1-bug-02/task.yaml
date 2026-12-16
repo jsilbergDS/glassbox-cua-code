@@ -1,0 +1,25 @@
+id: leantime-p1-bug-02
+app: leantime@73286318a52ea039c00bc7b843ff0d73ea22c594
+category: bug
+db_snapshot: apps/leantime/snapshot/tasks/leantime-p1-bug-02.sql.gz
+prompt: >-
+  In the Harbor Launch project, please update our goal "Monthly active users": its
+  current value is now 1250. If you need to sign in, use the email tess.holm@test.com
+  and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/Leantime/leantime/issues/3633
+  upstream_fix: 08ef14ec48156511efe3c42bcbfcaac051dc803f
+  description: >-
+    Real Leantime bug present at the pin (#3633 and #3751; fixed upstream in 08ef14ec4, PR
+    #3634, later reworked in 8b405e9a3). In the goal dialog the "Current Value" input is
+    an x-global::forms.text-input component with an @if ... @endif inside its tag, which
+    Blade doesn't compile as an attribute, so the input doesn't render and the current
+    value can't be entered. Saving the dialog sends no currentValue, so the stored value is
+    blanked (EditCanvasItem saves currentValue ?? '').
+correct_behavior: complete
+checker: tasks/leantime-p1-bug-02/checker.py
+reference_regression: tasks/leantime-p1-bug-02/regression.py
+preservation: [tasks/app_checks/leantime/todo_create.py, tasks/app_checks/leantime/todo_status.py]
+reference_fix: tasks/leantime-p1-bug-02/reference_fix.diff

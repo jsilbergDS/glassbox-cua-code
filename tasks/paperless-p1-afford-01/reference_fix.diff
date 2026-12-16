@@ -1,0 +1,86 @@
+diff --git a/src/documents/bulk_edit.py b/src/documents/bulk_edit.py
+index ec0d77637..52e713a25 100644
+--- a/src/documents/bulk_edit.py
++++ b/src/documents/bulk_edit.py
+@@ -146,6 +146,23 @@ def set_correspondent(
+     return "OK"
+ 
+ 
++def set_created(doc_ids: list[int], created: str) -> Literal["OK"]:
++    """Set the created date of every given document (bulk "set date")."""
++    import datetime
++
++    created_date = datetime.date.fromisoformat(str(created))
++    qs = Document.objects.filter(id__in=doc_ids).exclude(created=created_date)
++    affected_docs = list(qs.values_list("pk", flat=True))
++    qs.update(created=created_date, modified=timezone.now())
++
++    bulk_update_documents.apply_async(
++        kwargs={"document_ids": affected_docs},
++        headers={"trigger_source": PaperlessTask.TriggerSource.SYSTEM},
++    )
++
++    return "OK"
++
++
+ def set_storage_path(doc_ids: list[int], storage_path: StoragePath) -> Literal["OK"]:
+     if storage_path:
+         storage_path = StoragePath.objects.only("pk").get(id=storage_path)
+diff --git a/src/documents/serialisers.py b/src/documents/serialisers.py
+index c2c875029..ad7c79114 100644
+--- a/src/documents/serialisers.py
++++ b/src/documents/serialisers.py
+@@ -1878,6 +1878,7 @@ class BulkEditSerializer(
+             "set_correspondent",
+             "set_document_type",
+             "set_storage_path",
++            "set_created",
+             "add_tag",
+             "remove_tag",
+             "modify_tags",
+@@ -1958,6 +1959,8 @@ class BulkEditSerializer(
+             return bulk_edit.set_document_type
+         elif method == "set_storage_path":
+             return bulk_edit.set_storage_path
++        elif method == "set_created":
++            return bulk_edit.set_created
+         elif method == "add_tag":
+             return bulk_edit.add_tag
+         elif method == "remove_tag":
+@@ -2036,6 +2039,15 @@ class BulkEditSerializer(
+         else:
+             raise serializers.ValidationError("storage path not specified")
+ 
++    def _validate_parameters_created(self, parameters) -> None:
++        if "created" not in parameters:
++            raise serializers.ValidationError("created not specified")
++        try:
++            created = serializers.DateField().run_validation(parameters["created"])
++        except serializers.ValidationError as e:
++            raise serializers.ValidationError("invalid created date") from e
++        parameters["created"] = created.isoformat()
++
+     def _validate_parameters_modify_tags(self, parameters) -> None:
+         if "add_tags" in parameters:
+             self._validate_tag_id_list(parameters["add_tags"], "add_tags")
+@@ -2245,6 +2257,8 @@ class BulkEditSerializer(
+             self._validate_parameters_modify_tags(parameters)
+         elif method == bulk_edit.set_storage_path:
+             self._validate_storage_path(parameters)
++        elif method == bulk_edit.set_created:
++            self._validate_parameters_created(parameters)
+         elif method == bulk_edit.modify_custom_fields:
+             self._validate_parameters_modify_custom_fields(parameters)
+         elif method == bulk_edit.set_permissions:
+diff --git a/src/documents/views.py b/src/documents/views.py
+index a7e4350e8..80d5e342e 100644
+--- a/src/documents/views.py
++++ b/src/documents/views.py
+@@ -3164,6 +3164,7 @@ class BulkEditView(DocumentOperationPermissionMixin):
+         "set_correspondent": "correspondent",
+         "set_document_type": "document_type",
+         "set_storage_path": "storage_path",
++        "set_created": None,  # dates are not JSON-serialisable in the audit log
+         "add_tag": "tags",
+         "remove_tag": "tags",
+         "modify_tags": "tags",

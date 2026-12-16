@@ -1,0 +1,25 @@
+# Source: docs/task-sources/snipe-it.md B3. Version: the default pin; the problem was introduced
+# before it (b2e9eb866) and fixed after it (d0ce5e0c5), and the fix applies here.
+id: snipe-it-p1-bug-03
+app: snipe-it@6703448b80c2fd6acdc83fe398b81d4372b9784c
+category: bug
+db_snapshot: apps/snipe-it/snapshot/tasks/snipe-it-p1-bug-03.sql.gz
+prompt: Our bookkeeping has moved to the German office, so please switch the way Snipe-IT shows
+  numbers to the 1.234,56 format. If you need to sign in, use
+  the username tess.holm and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/grokability/snipe-it/issues/18435
+  upstream_fix: d0ce5e0c57bb2a1d0df4fd1a7c98bac4c25aa6d4
+  description: The localization settings pass the number formats to the select as a list, so
+    the option values are 0 and 1 and digit_separator is stored as "1". Everything that formats
+    or parses numbers compares against the literal '1.234,56', so prices keep the 1,289.00
+    format. The save says success (silent); the format only shows on price displays.
+correct_behavior: complete
+checker: tasks/snipe-it-p1-bug-03/checker.py
+preservation:
+- tasks/app_checks/snipe-it/create_location.py
+reference_fix: tasks/snipe-it-p1-bug-03/reference_fix.diff
+coverage_files:
+- resources/views/settings/localization.blade.php

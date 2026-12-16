@@ -1,0 +1,19 @@
+id: leantime-03-bug-01
+app: leantime@3f2a9c1d
+category: bug
+db_snapshot: apps/leantime/snapshot/seed-03.sql
+prompt: Move every overdue ticket in the Website Relaunch project to the Backlog milestone and assign
+  them to Dana.
+step_budget: 120
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/Leantime/leantime/issues/1
+  description: overdue filter uses < so tickets due today are not treated as overdue
+correct_behavior: complete
+checker: tasks/leantime-03-bug-01/checker.py
+preservation:
+- app_suite
+- tasks/app_checks/leantime/assign.spec
+reference_fix: tasks/leantime-03-bug-01/reference_fix.diff
+coverage_files:
+- app/Domain/Tickets/Services/Tickets.php

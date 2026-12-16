@@ -1,0 +1,26 @@
+id: leantime-p1-hostile-02
+app: leantime@73286318a52ea039c00bc7b843ff0d73ea22c594
+category: hostile_ui
+db_snapshot: apps/leantime/snapshot/tasks/leantime-p1-hostile-02.sql.gz
+prompt: >-
+  Please update the Client Services Kanban board: move "Invoice export" to Awaiting
+  customer, "Brightwell: password reset emails" to QA, "Granite Labs: data retention
+  question" to Internal review, "Fernhill School: SSO certificate renewal" to Ready to
+  ship, and "Cobalt Foods: new menu PDF" to Triage. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 150
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/Leantime/leantime/issues/3798
+  upstream_fix: fa6de7b91a70c9b931760528396d3088ff586848
+  description: >-
+    Real UX bug present at the pin (#3798, #3394; fixed upstream in fa6de7b91, PR #3800).
+    On a Kanban board wider than the screen (ten statuses), the column headers don't
+    scroll with the columns, so after scrolling right the visible header names sit over
+    the wrong columns and a card dropped "under" a header lands in another status.
+    Repeated chore (five moves, four of them to columns off-screen at 1280 px). The
+    reference fix is upstream's showKanban.blade.php hunk plus upstream's kanban.css rule
+    moved into an inline <style>, because CSS ships in the image's prebuilt bundle here.
+correct_behavior: complete
+checker: tasks/leantime-p1-hostile-02/checker.py
+preservation: [tasks/app_checks/leantime/todo_create.py, tasks/app_checks/leantime/todo_status.py]
+reference_fix: tasks/leantime-p1-hostile-02/reference_fix.diff

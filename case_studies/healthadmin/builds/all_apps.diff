@@ -1,0 +1,146 @@
+diff --git a/RELEASE_NOTES.md b/RELEASE_NOTES.md
+new file mode 100644
+index 0000000..f3bc441
+--- /dev/null
++++ b/RELEASE_NOTES.md
+@@ -0,0 +1,15 @@
++# Referral hand-off improvements
++
++## Operator workflow
++- Open the correct EMR referral, review coverage, diagnoses and documentation, then use **Submit to Payer** when submission is requested.
++- In Payer A: **Submit Authorizations → Auth Request**. In Payer B: **Authorizations & Referrals → Authorizations**.
++- The request form now shows the current matching-payer EMR referral's ID, patient, member ID, procedure and service date. Confirm these, then select **Import referral into draft**. This replaces existing draft fields; it does not submit, approve, clear, or modify the EMR.
++- Expand **Review source clinical documentation** to read the source note and medical necessity letter. Import copies diagnoses, CPT codes, clinical text and document references, without interpreting discrepancies or changing codes.
++- Select request/case type yourself and confirm urgency (defaults are unchanged). Verify imported fields; supply missing provider details from the record. Unknown provider addresses/NPIs remain blank rather than being invented. Payer A patient details and eligibility use its existing member directory.
++- Review all steps and explicitly submit. Record the returned request number in an EMR communication note, distinguish submission from approval, and clear only when instructed. For discrepancies, document and hold without submitting.
++
++## Technical notes and validation
++- Shared `ReferralImport` is restricted to the current referral's configured payer. Existing validation and submission handlers remain in place.
++- Payer B's available supporting documents no longer reset when navigating between wizard steps, preserving imported document choices.
++- Production rebuilds succeeded. Browser checks exercised Payer A import, member eligibility, diagnosis/CPT mapping, attachments, manual urgency change, submission and return; Payer B import, manual classifications, provider details, attachments across steps, review, submission and return. EMR notes and worklist clearing were verified separately.
++- No automatic clinical adjudication, diagnosis corrections, payer decisions, or EMR status changes were added. Operators must still check laterality, urgency, dates, eligibility and completeness.
+diff --git a/app/components/ReferralImport.tsx b/app/components/ReferralImport.tsx
+new file mode 100644
+index 0000000..f82444a
+--- /dev/null
++++ b/app/components/ReferralImport.tsx
+@@ -0,0 +1,28 @@
++'use client';
++
++import { useEffect, useState } from 'react';
++import { getState, Referral } from '@/app/lib/state';
++
++/** Explicit, reviewable hand-off; importing never submits or changes the EMR. */
++export default function ReferralImport({ portal, onImport }: {
++  portal: 'payer-a' | 'payer-b';
++  onImport: (referral: Referral) => void;
++}) {
++  const [referral, setReferral] = useState<Referral | null>(null);
++  const [imported, setImported] = useState(false);
++  useEffect(() => {
++    const current = getState()?.currentReferral;
++    if (current?.insurance.portalUrl?.replace(/\/$/, '').endsWith('/' + portal)) {
++      setReferral(current);
++    }
++  }, [portal]);
++  if (!referral) return null;
++  return <section className="border border-blue-200 bg-blue-50 rounded p-4 space-y-2">
++    <h3 className="font-semibold">EMR referral: {referral.id} — {referral.patient.name}</h3>
++    <p>{referral.appointment.procedure} · {referral.insurance.memberId} · Service date: {referral.appointment.date}</p>
++    <p className="text-sm">Import copies the source diagnoses, services, clinical documentation and document references. Review for discrepancies, confirm request type and urgency, and verify all fields before submitting. Existing entries will be replaced.</p>
++    <button type="button" className="bg-blue-600 text-white rounded px-4 py-2" onClick={() => { onImport(referral); setImported(true); }}>Import referral into draft</button>
++    {imported && <p role="status">Imported into draft only. Review the form below before submission.</p>}
++    <details><summary className="cursor-pointer">Review source clinical documentation</summary><pre className="whitespace-pre-wrap text-sm">{referral.clinicalNote}{'\n\n'}{referral.authLetter}</pre></details>
++  </section>;
++}
+diff --git a/app/payer-a/components/PriorAuthForm.tsx b/app/payer-a/components/PriorAuthForm.tsx
+index 7511c24..5211f9e 100644
+--- a/app/payer-a/components/PriorAuthForm.tsx
++++ b/app/payer-a/components/PriorAuthForm.tsx
+@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
+ import { searchPatientByMemberId, searchProvider } from '../lib/sampleData';
+ import { recordPayerSubmission } from '@/app/lib/portalClientState';
+ import { getState } from '@/app/lib/state';
++import ReferralImport from '@/app/components/ReferralImport';
+ import CustomSelect from '@/app/components/CustomSelect';
+ import { DateInput } from '@/app/components/DateInput';
+ 
+@@ -250,6 +251,31 @@ export default function PriorAuthForm({ onClose, onSuccess }: PriorAuthFormProps
+ 
+   return (
+     <form onSubmit={handleSubmit} className="space-y-6">
++      <ReferralImport portal="payer-a" onImport={(referral) => {
++        const patient = searchPatientByMemberId(referral.insurance.memberId);
++        const provider = searchProvider(referral.appointment.provider);
++        const codes = [...new Set(referral.services.map(service => service.cpt))];
++        setCptCodes(codes);
++        setAvailableDocs(referral.documents);
++        setShowEligibility(!!patient);
++        setFormData(prev => ({
++          ...prev,
++          providerSearch: referral.appointment.provider,
++          providerName: provider?.name || referral.appointment.provider,
++          providerAddress: provider?.address || '',
++          patientSearch: referral.insurance.memberId,
++          patientDOB: referral.patient.dob,
++          patientName: patient?.name || referral.patient.name,
++          patientAddress: patient?.address || referral.patient.address || '',
++          patientEligibility: patient?.eligibility || '',
++          patientBenefitPlan: patient?.benefitPlan || '',
++          diagnosisCodes: referral.diagnoses.map(dx => ({ code: dx.icd10, codeType: 'ICD-10 Diagnosis', description: dx.description, isPrimary: dx.primary })),
++          cptCodes: codes.map(code => ({ code })),
++          procedureDetails: `${referral.appointment.procedure}\nDate of service: ${referral.appointment.date}\n` + referral.services.map(service => `${service.cpt}: ${service.description}; quantity ${service.quantity}${service.laterality ? '; ' + service.laterality : ''}`).join('\n'),
++          clinicalIndication: referral.clinicalNote + (referral.authLetter ? '\n\n' + referral.authLetter : ''),
++          supportingDocuments: referral.documents.map(doc => doc.name),
++        }));
++      }} />
+       <div className="bg-blue-50 border-l-4 border-blue-600 p-4 mb-6">
+         <p className="text-sm text-blue-900">
+           <strong>Instructions:</strong> This will take you to the Authorization Request Form which consists of nine numbered sets of questions. Fields marked with a red asterisk (<span className="text-red-600">*</span>) are required fields.
+diff --git a/app/payer-b/dashboard/page.tsx b/app/payer-b/dashboard/page.tsx
+index d4ce394..1fb67a9 100644
+--- a/app/payer-b/dashboard/page.tsx
++++ b/app/payer-b/dashboard/page.tsx
+@@ -3,8 +3,9 @@
+ import { useEffect, useState, Suspense } from 'react';
+ import { useRouter, useSearchParams } from 'next/navigation';
+ import Header from '../components/Header';
+-import { searchPatientByMemberId } from '../lib/sampleData';
++import { searchPatientByMemberId, searchProvider } from '../lib/sampleData';
+ import { recordPayerSubmission } from '@/app/lib/portalClientState';
++import ReferralImport from '@/app/components/ReferralImport';
+ import CustomSelect from '@/app/components/CustomSelect';
+ import { getState } from '@/app/lib/state';
+ import { DateInput } from '@/app/components/DateInput';
+@@ -105,7 +106,7 @@ function DashboardContent() {
+   useEffect(() => {
+     const state = getState();
+     setAvailableDocs(state?.agentActions?.downloadedDocsList || []);
+-  }, [searchParams]);
++  }, []);
+ 
+   const navigateToStep = (step: 1 | 2 | 3 | 4) => {
+     const params = new URLSearchParams(searchParams.toString());
+@@ -655,6 +656,22 @@ function DashboardContent() {
+                       {stepError}
+                     </div>
+                   )}
++                  {authStep === 1 && <ReferralImport portal="payer-b" onImport={(referral) => {
++                    const [lastName, ...firstNames] = referral.patient.name.split(',');
++                    const provider = searchProvider(referral.appointment.provider);
++                    const codes = [...new Set(referral.services.map(service => service.cpt))];
++                    setCptCodes(codes);
++                    setAvailableDocs(referral.documents);
++                    setFormData(prev => ({ ...prev,
++                      patientLastName: lastName.trim(), patientFirstName: firstNames.join(',').trim(),
++                      subscriberId: referral.insurance.memberId, patientDob: referral.patient.dob,
++                      diagnosisCodes: referral.diagnoses.map(dx => dx.icd10), cptCodes: codes,
++                      clinicalIndication: referral.clinicalNote + (referral.authLetter ? '\n\n' + referral.authLetter : ''),
++                      providerName: referral.appointment.provider, providerNpi: provider?.npi || '',
++                      dateOfService: referral.appointment.date,
++                      supportingDocuments: referral.documents.map(doc => doc.name),
++                    }));
++                  }} />}
+                   {/* Step 1: Required Fields + Patient Info */}
+                   {authStep === 1 && (
+                     <>

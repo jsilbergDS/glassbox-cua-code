@@ -1,0 +1,24 @@
+{
+  "Name": "PACS",
+  "HttpServerEnabled": true,
+  "HttpPort": 8042,
+  "HttpCompressionEnabled": true,
+  "DicomServerEnabled": false,
+  "StorageDirectory": "/var/lib/orthanc/db",
+  "IndexDirectory": "/var/lib/orthanc/db",
+  "AuthenticationEnabled": false,
+  "RemoteAccessAllowed": true,
+  "DicomWeb": {
+    "Enable": true,
+    "Root": "/dicom-web/",
+    "EnableWado": true,
+    "WadoRoot": "/wado",
+    "Ssl": false,
+    "QidoCaseSensitive": false,
+    "StudiesMetadata": "Full",
+    "SeriesMetadata": "Full"
+  },
+  "Plugins": ["/usr/local/share/orthanc/plugins/"],
+  "DeidentifyLogs": false,
+  "LogExportedResources": false
+}

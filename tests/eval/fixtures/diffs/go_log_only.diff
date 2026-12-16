@@ -1,0 +1,10 @@
+diff --git a/internal/budget/budget.go b/internal/budget/budget.go
+--- a/internal/budget/budget.go
++++ b/internal/budget/budget.go
+@@ -14,5 +14,5 @@ func Expire(b *Budget, now time.Time) {
+ 	if b.End.Before(now) {
+ 		b.Active = false
+ 	}
+-	log.Printf("checked budget %d", b.ID)
++	log.Printf("checked budget %d (active=%v)", b.ID, b.Active)
+ }

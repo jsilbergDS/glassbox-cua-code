@@ -1,0 +1,39 @@
+# Source: docs/task-sources/snipe-it.md F1. Version: parent of the feature merge 6244f2f72; its
+# composer.lock equals v8.6.1-v8.6.3's, so the official v8.6.3 image's vendor/ is used.
+id: snipe-it-p1-afford-01
+app: snipe-it@e965b510d0b507727d7bf3fe57d4e88bbe64c308
+image: snipe/snipe-it:v8.6.3
+category: missing_affordance
+db_snapshot: apps/snipe-it/snapshot/tasks/snipe-it-p1-afford-01.sql.gz
+prompt: Ravi Patel is leaving the company and Daniel Okafor is taking over his work. Please
+  move everything Ravi currently has checked out (hardware, software licenses and
+  accessories) over to Daniel. If you need to sign in, use the username tess.holm and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/grokability/snipe-it/issues/5834
+  upstream_fix: 6244f2f72996118f20d0d1f635bc4dec86519c7c
+  description: No way to transfer a user's items to another user (requested since 2018,
+    implemented upstream in PR 19350). Ravi holds 6 assets, 6 license seats (6 licenses) and
+    6 accessories; each license and accessory needs its own checkout to Daniel plus a check-in
+    from Ravi, assets need a check-in and a checkout (bulk checkout helps for assets only).
+correct_behavior: complete
+checker: tasks/snipe-it-p1-afford-01/checker.py
+preservation:
+- tasks/app_checks/snipe-it/create_location.py
+reference_fix: tasks/snipe-it-p1-afford-01/reference_fix.diff
+task_literals:
+- ravi.patel
+- Ravi
+- daniel.okafor
+- Daniel
+- Okafor
+- HPL-0001
+- HPL-0014
+variant:
+  prompt: Maria Gonzalez is leaving the company and Sofia Reyes is taking over her accounts.
+    Please move everything Maria currently has checked out (hardware, software licenses and
+    accessories) over to Sofia. If you need to sign in, use the username tess.holm and the password duneCrest4!
+  seed: apps/snipe-it/seeds/snipe-it-p1-afford-01.variant.php
+  checker: tasks/snipe-it-p1-afford-01/variant_checker.py
+  step_budget: 40
