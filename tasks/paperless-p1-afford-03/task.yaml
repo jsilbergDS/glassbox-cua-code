@@ -1,0 +1,34 @@
+# Missing feature. Version v3.3.3 (default pin; never built upstream); official image.
+id: paperless-p1-afford-03
+app: paperless@31caf01ae54db185fd29190a9ab73105a4b1ee90
+category: missing_affordance
+db_snapshot: apps/paperless/snapshot/tasks/paperless-p1-afford-03.sql.gz
+prompt: Please give the 60 documents tagged Order 4711 archive serial numbers in a row,
+  continuing after my last one, in date order with the oldest first. If you need to sign in,
+  use the username tess.holm and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/paperless-ngx/paperless-ngx/discussions/10490
+  description: v3.3.3 can set an archive serial number only one document at a time (detail
+    page, with a "+1" next-number button); the bulk editor, workflows and the list cannot
+    assign ASNs. Sixty documents in date order take about 3 actions each.
+correct_behavior: complete
+checker: tasks/paperless-p1-afford-03/checker.py
+preservation:
+- tasks/app_checks/paperless/tag_create.py
+reference_fix: tasks/paperless-p1-afford-03/reference_fix.diff
+coverage_files:
+- src/documents/bulk_edit.py
+- src/documents/serialisers.py
+task_literals:
+- Order 4711
+- '2001'
+- '60'
+variant:
+  prompt: Same again for the next order. Please give the 25 documents tagged Order 4712
+    archive serial numbers in a row, continuing after my last one, oldest first. If you need
+    to sign in, use the username tess.holm and the password duneCrest4!
+  seed: apps/paperless/seeds/paperless-p1-afford-03.variant.py
+  checker: tasks/paperless-p1-afford-03/variant_checker.py
+  step_budget: 40

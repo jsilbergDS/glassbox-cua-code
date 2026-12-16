@@ -1,0 +1,34 @@
+# Source: docs/task-sources/karakeep.md U1; docs/tasks/karakeep.md.
+id: karakeep-p1-hostile-01
+app: karakeep@817eb58832a3e715e21892417b7624f4b1cf0d46
+category: hostile_ui
+db_snapshot: apps/karakeep/snapshot/tasks/karakeep-p1-hostile-01.sql.gz
+prompt: |-
+  Some of my bookmark titles are far too long. Please rename these eight:
+  - "Shakshuka (North African-Style Poached Eggs in Spicy Tomato Sauce)" to "Shakshuka"
+  - "Pastéis de Nata (Portuguese Custard Tarts)" to "Pastéis de nata"
+  - "Lisbon neighbourhoods: Alfama, Baixa, Chiado and Bairro Alto" to "Lisbon neighbourhoods"
+  - "Park and National Palace of Pena" to "Pena Palace"
+  - "TypeScript Handbook: Narrowing" to "TS narrowing"
+  - "A Complete Guide to CSS Grid" to "CSS Grid guide"
+  - "How to Paint Kitchen Cabinets" to "Painting cabinets"
+  - "Three-fund portfolio - Bogleheads" to "Three-fund portfolio"
+  If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 150
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/karakeep-app/karakeep/issues/587
+  upstream_fix: 3207264fc13c275d6dcfbd2628cc6b3974ceeaed
+  description: >-
+    A link bookmark's title can only be edited in the preview view, by hovering
+    the title to reveal a pencil button (EditableText, contentEditable), then a check button;
+    the card's ... menu has no Edit for links (only for notes). Users in issue 587 didn't find
+    it. Repeated chore (8 renames, ~7 actions each). Improved upstream by 3207264f ("Allow
+    editing bookmark details": an Edit item in the card menu opens EditBookmarkDialog);
+    the task pins its parent 817eb588.
+correct_behavior: complete
+checker: tasks/karakeep-p1-hostile-01/checker.py
+preservation:
+- tasks/app_checks/karakeep/create_note.py
+reference_fix: tasks/karakeep-p1-hostile-01/reference_fix.diff
+image: glassbox/karakeep:3207264fc13c

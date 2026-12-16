@@ -1,0 +1,12 @@
+{% extends "base.twig" %}
+{# Ticket list for one milestone #}
+{% block content %}
+<table class="tickets">
+  {% for t in tickets %}
+  <tr>
+    <td>{{ t.headline }}</td>
+    <td><button class="move" data-id="{{ t.id }}">Move</button></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

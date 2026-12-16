@@ -1,0 +1,69 @@
+name: ${COMPOSE_PROJECT_NAME:?set -p gb-ohif313-<episode>}
+
+services:
+  db:
+    image: ${ORTHANC_IMAGE:-docker.io/jodogne/orthanc-plugins:1.12.11}
+    volumes:
+      - ./orthanc.json:/etc/orthanc/orthanc.json:ro
+      - ${EPISODE_DIR:?}/db:/var/lib/orthanc/db
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8042/system >/dev/null || exit 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+    mem_limit: 2g
+    networks: [eval_net]
+
+  app:
+    image: ${APP_IMAGE:-glassbox/ohif313:dev}
+    init: true
+    entrypoint: ["bash", "/opt/glassbox/start.sh"]
+    volumes:
+      - ${EPISODE_DIR:?}/src:/workspace/product
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/cornerstone-dicom-pmap/node_modules:/workspace/product/extensions/cornerstone-dicom-pmap/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/cornerstone-dicom-rt/node_modules:/workspace/product/extensions/cornerstone-dicom-rt/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/cornerstone-dicom-seg/node_modules:/workspace/product/extensions/cornerstone-dicom-seg/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/cornerstone-dicom-sr/node_modules:/workspace/product/extensions/cornerstone-dicom-sr/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/cornerstone-dynamic-volume/node_modules:/workspace/product/extensions/cornerstone-dynamic-volume/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/cornerstone/node_modules:/workspace/product/extensions/cornerstone/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/default/node_modules:/workspace/product/extensions/default/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/dicom-microscopy/node_modules:/workspace/product/extensions/dicom-microscopy/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/dicom-pdf/node_modules:/workspace/product/extensions/dicom-pdf/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/dicom-video/node_modules:/workspace/product/extensions/dicom-video/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/measurement-tracking/node_modules:/workspace/product/extensions/measurement-tracking/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/test-extension/node_modules:/workspace/product/extensions/test-extension/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/tmtv/node_modules:/workspace/product/extensions/tmtv/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/extensions/usAnnotation/node_modules:/workspace/product/extensions/usAnnotation/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/modes/basic-dev-mode/node_modules:/workspace/product/modes/basic-dev-mode/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/modes/basic/node_modules:/workspace/product/modes/basic/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/modes/basic-test-mode/node_modules:/workspace/product/modes/basic-test-mode/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/modes/longitudinal/node_modules:/workspace/product/modes/longitudinal/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/modes/microscopy/node_modules:/workspace/product/modes/microscopy/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/modes/preclinical-4d/node_modules:/workspace/product/modes/preclinical-4d/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/modes/segmentation/node_modules:/workspace/product/modes/segmentation/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/modes/tmtv/node_modules:/workspace/product/modes/tmtv/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/modes/usAnnotation/node_modules:/workspace/product/modes/usAnnotation/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/node_modules:/workspace/product/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/platform/app/node_modules:/workspace/product/platform/app/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/platform/cli/node_modules:/workspace/product/platform/cli/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/platform/core/node_modules:/workspace/product/platform/core/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/platform/ui-next/node_modules:/workspace/product/platform/ui-next/node_modules:ro
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/platform/ui/node_modules:/workspace/product/platform/ui/node_modules:ro
+      - ${EPISODE_DIR:?}/state/build:/workspace/build
+      - ./start.sh:/opt/glassbox/start.sh:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    mem_limit: 8g
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      app_net:
+        aliases: [ohif]
+      eval_net: {}
+
+networks:
+  app_net:
+    internal: true
+  eval_net:
+    internal: true

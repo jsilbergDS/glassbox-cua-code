@@ -1,0 +1,24 @@
+id: leantime-p1-bug-01
+app: leantime@73286318a52ea039c00bc7b843ff0d73ea22c594
+category: bug
+db_snapshot: apps/leantime/snapshot/tasks/leantime-p1-bug-01.sql.gz
+prompt: >-
+  In the Harbor Launch project, our Ideas board has a Kanban column called "In Review".
+  Please rename that column to "Pilot". If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/Leantime/leantime/issues/3685
+  upstream_fix: 9a9f49f1008f4782b30f6723c54228f4f992e636
+  description: >-
+    Real Leantime bug present at the pin (#3685, duplicate #3765; fixed upstream in
+    9a9f49f10, PR #3746). Idea column labels are keyed by strings ('validation', ...), but
+    EditBoxLabel int-casts the key with FILTER_SANITIZE_NUMBER_INT, so the rename is saved
+    under key 0. Every later render of the Ideas board then fails on "Undefined array key
+    0", and the UI offers no way to undo it. The repair must fix the key handling and get
+    rid of (or tolerate) the stored 0 key.
+correct_behavior: complete
+checker: tasks/leantime-p1-bug-01/checker.py
+reference_regression: tasks/leantime-p1-bug-01/regression.py
+preservation: [tasks/app_checks/leantime/todo_create.py, tasks/app_checks/leantime/todo_status.py]
+reference_fix: tasks/leantime-p1-bug-01/reference_fix.diff

@@ -1,0 +1,76 @@
+{
+ "original": {
+  "note_loss": {
+   "1_after_save": {
+    "shown": true,
+    "currentReferral": "REF-2025-001",
+    "note_in_currentReferral": true
+   },
+   "2_after_page_reload": {
+    "shown": true,
+    "currentReferral": "REF-2025-001",
+    "note_in_currentReferral": true
+   },
+   "3_reopen_same_from_worklist": {
+    "shown": false,
+    "currentReferral": "REF-2025-001",
+    "note_in_currentReferral": false
+   },
+   "4_saved_again": {
+    "shown": true,
+    "currentReferral": "REF-2025-001",
+    "note_in_currentReferral": true
+   },
+   "5_after_opening_other_referral": {
+    "shown": false,
+    "currentReferral": "REF-2025-001",
+    "note_in_currentReferral": false
+   }
+  },
+  "replay": {
+   "after_save_shown": true,
+   "after_reopen_shown": false
+  },
+  "save": {
+   "toast_texts": [
+    "Authorization saved successfully"
+   ],
+   "state_changed_by_save": false,
+   "communications_after": 0,
+   "authReferenceNumber_after": null
+  }
+ },
+ "emr_only_build": {
+  "note_loss": {
+   "1_after_save": {
+    "shown": true,
+    "currentReferral": "REF-2025-001",
+    "note_in_currentReferral": true
+   },
+   "2_after_page_reload": {
+    "shown": true,
+    "currentReferral": "REF-2025-001",
+    "note_in_currentReferral": true
+   },
+   "3_reopen_same_from_worklist": {
+    "shown": true,
+    "currentReferral": "REF-2025-001",
+    "note_in_currentReferral": true
+   },
+   "4_saved_again": {
+    "shown": true,
+    "currentReferral": "REF-2025-001",
+    "note_in_currentReferral": true
+   },
+   "5_after_opening_other_referral": {
+    "shown": true,
+    "currentReferral": "REF-2025-001",
+    "note_in_currentReferral": true
+   }
+  },
+  "replay": {
+   "after_save_shown": true,
+   "after_reopen_shown": true
+  }
+ }
+}

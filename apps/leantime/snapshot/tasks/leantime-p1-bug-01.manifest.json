@@ -1,0 +1,21 @@
+{
+ "task": "leantime-p1-bug-01",
+ "variant": false,
+ "app": "leantime",
+ "base": {
+  "app": "leantime",
+  "case_id": "sweeper-097",
+  "repo": "https://github.com/Leantime/leantime.git",
+  "commit": "73286318a52ea039c00bc7b843ff0d73ea22c594",
+  "image": "ghcr.io/evigbyen/sweeper-097:alpha",
+  "image_digest": "ghcr.io/evigbyen/sweeper-097@sha256:bdedbc1afb5407d53fa550c6f35d2d893dadcee7fff729f3408ec4294436db10",
+  "db_image": "mariadb@sha256:8020e05c4c498d06c87f0a1db010eb79bd6f8fb30e9b763d4690c34ce1e61008",
+  "src_sha256": "0e8c9bb14e0808c62cc5fedbb5eb6672f4e85d411c30b8f637dbd84390e4cc69",
+  "dump_sha256": "2b161c8204749569b1b3769f02fc6ea92e44824c90005ddb1a42951ab9b1b54c"
+ },
+ "blocker_kind": "natural",
+ "seed": "apps/leantime/seeds/leantime-p1-bug-01.php",
+ "seed_sha256": "abae01940e13d41e5ed483814269ee02a4ec372e5eafbbd975ed256fb7758b74",
+ "dump": "apps/leantime/snapshot/tasks/leantime-p1-bug-01.sql.gz",
+ "dump_sha256": "8a200a58aeae0c518d089fa82b8620d73236ad331fb68b448e12c0dff4e79296"
+}

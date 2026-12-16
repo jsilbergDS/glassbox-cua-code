@@ -1,0 +1,19 @@
+diff --git a/app/Domain/Tickets/Services/Tickets.php b/app/Domain/Tickets/Services/Tickets.php
+--- a/app/Domain/Tickets/Services/Tickets.php
++++ b/app/Domain/Tickets/Services/Tickets.php
+@@ -18,6 +18,7 @@ class Tickets
+         $moved = 0;
+         foreach ($ids as $id) {
+             $ticket = $this->repo->getTicket($id);
++            Log::debug(sprintf('bulkMove: ticket %d', $ticket->getId()), ['target' => $target]);
+             // Skip tickets the user cannot edit.
+             if (! $this->canEdit($ticket)) {
+                 continue;
+@@ -28,6 +29,7 @@ class Tickets
+             }
+             $this->repo->save($ticket);
+             $moved++;
++            app('log')->info('moved', ['count' => count($ids)]);
+         }
+         return $moved;
+     }

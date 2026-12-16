@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #667085; --line: #e3e6eb;
+  --accent: #2f6fde; --accent-soft: #e8effc; --ok: #1a7f4b; --bad: #b42318; --warn: #a15c00;
+  --code-bg: #f2f4f7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --panel: #1a1e26; --text: #e6e9ef; --muted: #98a2b3; --line: #2b313c;
+    --accent: #6d9cf0; --accent-soft: #1f2a3f; --ok: #4cc38a; --bad: #f97066; --warn: #f5b546;
+    --code-bg: #232833;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b; --panel: #1a1e26; --text: #e6e9ef; --muted: #98a2b3; --line: #2b313c;
+  --accent: #6d9cf0; --accent-soft: #1f2a3f; --ok: #4cc38a; --bad: #f97066; --warn: #f5b546;
+  --code-bg: #232833;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+header { padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { margin: 0 0 6px; font-size: 16px; font-weight: 600; word-break: break-all; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 13px; }
+.meta b { color: var(--text); font-weight: 600; }
+.status-done { color: var(--ok); } .status-other { color: var(--warn); } .status-error { color: var(--bad); }
+main { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: calc(100vh - 70px); }
+nav { border-right: 1px solid var(--line); background: var(--panel); overflow-y: auto; max-height: calc(100vh - 70px); position: sticky; top: 0; }
+nav button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line);
+  background: none; color: var(--text); padding: 8px 12px; cursor: pointer; font: inherit; }
+nav button:hover { background: var(--accent-soft); }
+nav button.active { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+nav .n { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+nav .err { color: var(--bad); }
+section.detail { padding: 16px; min-width: 0; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.toolbar button { border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  border-radius: 6px; padding: 5px 12px; cursor: pointer; font: inherit; }
+.toolbar button:disabled { opacity: .4; cursor: default; }
+.screens { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-width: 0; }
+figure img { width: 100%; height: auto; display: block; border-radius: 4px; cursor: zoom-in; }
+figcaption { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+.card h3 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+pre { background: var(--code-bg); padding: 8px 10px; border-radius: 6px; overflow-x: auto; margin: 0;
+  font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
+.action { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ok { color: var(--ok); } .bad { color: var(--bad); }
+details { margin-top: 12px; } summary { cursor: pointer; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; background: var(--panel); }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td a { color: var(--accent); }
+.wrap { padding: 16px; overflow-x: auto; }
+.zoom { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; z-index: 10; cursor: zoom-out; }
+.zoom img { max-width: 96vw; max-height: 96vh; }
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; }
+  nav { max-height: 180px; position: static; border-right: 0; border-bottom: 1px solid var(--line); }
+  .screens { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="zoom" id="zoom"><img alt=""></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = v => v == null ? '–' : '$' + Number(v).toFixed(4);
+const statusClass = s => s === 'done' ? 'status-done' : (/error/.test(s || '') ? 'status-error' : 'status-other');
+
+function renderIndex() {
+  const rows = D.episodes.map(e => `<tr>
+    <td><a href="${esc(e.href)}">${esc(e.episode_id)}</a></td><td>${esc(e.condition)}</td><td>${esc(e.variant)}</td>
+    <td>${esc(e.model)}</td><td class="${statusClass(e.status)}">${esc(e.status)}</td><td>${esc(e.steps)}</td><td>${money(e.cost_usd)}</td></tr>`).join('');
+  app.innerHTML = `<header><h1>Run ${esc(D.run_id)}</h1><div class="meta">${D.episodes.length} episodes</div></header>
+    <div class="wrap"><table><thead><tr><th>Episode</th><th>Condition</th><th>Variant</th><th>Model</th><th>Status</th><th>Steps</th><th>Cost</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+function renderEpisode() {
+  const c = D.config || {}, cost = D.cost || {}, ep = cost.episode || {};
+  const steps = D.steps;
+  let cur = 0;
+  app.innerHTML = `<header>
+      <h1>${esc(c.episode_id)}</h1>
+      <div class="meta">
+        <span>task <b>${esc(c.task?.id)}</b></span>
+        <span>condition <b>${esc(c.episode?.condition)}</b></span>
+        <span>variant <b>${esc(c.episode?.variant)}</b></span>
+        <span>model <b>${esc(c.model?.model)}</b></span>
+        <span>status <b class="${statusClass(ep.status)}">${esc(ep.status)}</b></span>
+        <span>steps <b>${esc(ep.steps)}</b> / ${esc(c.episode?.step_budget)}</span>
+        <span>cost <b>${money(cost.total_cost_usd)}</b></span>
+        <span>template <b title="${esc(c.prompt?.template_sha256)}">${esc((c.prompt?.template_sha256 || '').slice(0, 12))}</b></span>
+      </div>
+    </header>
+    <main><nav id="nav"></nav><section class="detail" id="detail"></section></main>`;
+  const nav = document.getElementById('nav'), detail = document.getElementById('detail');
+  nav.innerHTML = steps.map((s, i) => {
+    const bad = s.error || (s.outcome && !s.outcome.ok);
+    const label = s.action ? s.action.name : (s.error ? 'error' : 'no action');
+    return `<button data-i="${i}"><span class="n">${s.step}</span><span class="${bad ? 'err' : ''}">${esc(label)}</span></button>`;
+  }).join('');
+  nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+
+  function show(i) {
+    if (!steps.length) { detail.innerHTML = '<p>No steps recorded.</p>'; return; }
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    const s = steps[cur];
+    const before = cur === 0 ? D.initial_src : steps[cur - 1].screenshot_src;
+    const r = s.response || {};
+    const o = s.outcome || {};
+    const act = s.action ? `${s.action.name}(${Object.entries(s.action.args).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(', ')})` : '(none)';
+    const shell = s.shell ? `<div class="card"><h3>Shell (exit ${esc(s.shell.exit_code)})</h3><pre>$ ${esc(s.shell.cmd)}\n${esc(s.shell.stdout)}${s.shell.stderr ? '\n[stderr]\n' + esc(s.shell.stderr) : ''}</pre></div>` : '';
+    const restart = s.restart ? `<div class="card"><h3>restart_app (${s.restart.ok ? 'ok' : 'failed'})</h3><pre>${esc(s.restart.output)}</pre></div>` : '';
+    const retries = (s.retries || []).length ? `<div class="card"><h3>Retries</h3><pre>${esc(s.retries.map(x => `#${x.attempt} ${x.error} (slept ${x.sleep_s}s)`).join('\n'))}</pre></div>` : '';
+    const err = s.error ? `<div class="card"><h3>Error</h3><pre class="bad">${esc(s.error)}</pre></div>` : '';
+    detail.innerHTML = `
+      <div class="toolbar">
+        <button id="prev" ${cur === 0 ? 'disabled' : ''}>← Prev</button>
+        <button id="next" ${cur === steps.length - 1 ? 'disabled' : ''}>Next →</button>
+        <span>Step <b>${s.step}</b> of ${steps.length}</span>
+        <span class="meta">· ${esc(s.latency_s)}s · ${esc(s.usage?.input_tokens ?? 0)} in / ${esc(s.usage?.output_tokens ?? 0)} out · ${money(s.cost_usd)}</span>
+      </div>
+      <div class="screens">
+        <figure><figcaption>Before (what the model saw last)</figcaption>${before ? `<img src="${esc(before)}" alt="screen before step ${s.step}">` : '<p>—</p>'}</figure>
+        <figure><figcaption>After step ${s.step}</figcaption>${s.screenshot_src ? `<img src="${esc(s.screenshot_src)}" alt="screen after step ${s.step}">` : '<p>—</p>'}</figure>
+      </div>
+      <div class="card"><h3>Action</h3><div class="action">${esc(act)} → <span class="${o.ok ? 'ok' : 'bad'}">${esc(o.summary)}</span></div>
+        ${s.ignored_tool_calls ? `<div class="meta">${s.ignored_tool_calls} extra tool call(s) ignored</div>` : ''}</div>
+      ${r.text ? `<div class="card"><h3>Model text</h3><pre>${esc(r.text)}</pre></div>` : ''}
+      ${shell}${restart}${retries}${err}
+      <details><summary>Observation text sent this step (${(s.observation?.images || []).length} images: ${esc((s.observation?.images || []).join(', '))})</summary><pre>${esc(s.observation?.text)}</pre></details>
+      <details><summary>Raw tool calls · stop_reason ${esc(r.stop_reason)} · served by ${esc(r.model)}</summary><pre>${esc(JSON.stringify(r.tool_calls, null, 2))}</pre></details>
+      ${cur === steps.length - 1 ? `
+        ${ep.final_message ? `<div class="card"><h3>Final message</h3><pre>${esc(ep.final_message)}</pre></div>` : ''}
+        <details open><summary>final.diff</summary><pre>${esc(D.final_diff || '(empty)')}</pre></details>
+        <details><summary>checker.json / preservation.json</summary><pre>${esc(JSON.stringify({checker: D.checker, preservation: D.preservation}, null, 2))}</pre></details>` : ''}
+      <details><summary>System prompt</summary><pre>${esc(c.prompt?.system)}</pre></details>`;
+    document.getElementById('prev').onclick = () => show(cur - 1);
+    document.getElementById('next').onclick = () => show(cur + 1);
+    nav.querySelectorAll('button').forEach((b, j) => b.classList.toggle('active', j === cur));
+    nav.children[cur]?.scrollIntoView({block: 'nearest'});
+    try { history.replaceState(null, '', '#' + s.step); } catch (e) {}
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'j') show(cur + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'k') show(cur - 1);
+    if (e.key === 'Escape') zoom.style.display = 'none';
+  });
+  const fromHash = steps.findIndex(s => '#' + s.step === location.hash);
+  show(fromHash >= 0 ? fromHash : 0);
+}
+
+const zoom = document.getElementById('zoom');
+document.addEventListener('click', e => {
+  if (e.target.matches('figure img')) { zoom.querySelector('img').src = e.target.src; zoom.style.display = 'flex'; }
+  else if (e.target.closest('#zoom')) zoom.style.display = 'none';
+});
+D.mode === 'index' ? renderIndex() : renderEpisode();
+</script>
+</body>
+</html>

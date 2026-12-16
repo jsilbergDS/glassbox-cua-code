@@ -1,0 +1,31 @@
+# Source: docs/task-sources/snipe-it.md F3. Missing feature: the asset list has no bulk check-in
+# (upstream later added it, #17168); the Quick Scan Checkin page still takes one tag at a time.
+# Version: parent of the feature merge 5efb21eb0; its composer.lock equals v8.6.0's, so the
+# official v8.6.0 image's vendor/ is used.
+id: snipe-it-p1-afford-02
+app: snipe-it@3c1b18919afbba12d419a9795929493b0391c91a
+image: snipe/snipe-it:v8.6.0
+category: missing_affordance
+db_snapshot: apps/snipe-it/snapshot/tasks/snipe-it-p1-afford-02.sql.gz
+prompt: The loaner laptops we lent to the Denver Office for the hackathon are back at the
+  Boston Warehouse. They are the 54 assets named Loaner 01 to Loaner 54, all checked out to
+  the Denver Office location. Please check all of them back in. If you need to sign in, use the username tess.holm and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/grokability/snipe-it/issues/17168
+  upstream_fix: 5efb21eb0b1da942e0ba3f72dc6f5ba6d55f2831
+  description: No bulk check-in of selected assets (requested in 14466, 17168; implemented
+    upstream in PR 19056). 54 loaners must be checked in one by one (check-in form each) or
+    via Quick Scan Checkin (one tag at a time, about 3 actions each).
+correct_behavior: complete
+checker: tasks/snipe-it-p1-afford-02/checker.py
+preservation:
+- tasks/app_checks/snipe-it/create_location.py
+reference_fix: tasks/snipe-it-p1-afford-02/reference_fix.diff
+task_literals:
+- Loaner
+- Denver Office
+- HPL-0014
+- HPL-0067
+- '54'

@@ -1,0 +1,9 @@
+diff --git a/mealie/services/queue.py b/mealie/services/queue.py
+--- a/mealie/services/queue.py
++++ b/mealie/services/queue.py
+@@ -18,4 +18,5 @@ class PartQueue:
+     def drain(self):
+         while self.items:
+             part = self.items.pop()
++            logger.debug("shipping %s", part.pk, extra={"queue": len(self.items)})
+             self.ship(part)

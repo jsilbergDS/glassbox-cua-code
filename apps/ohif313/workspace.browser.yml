@@ -1,0 +1,7 @@
+# OHIF only (apps/lib/episode.sh adds this for every condition): the agent's browser with
+# software WebGL, which the viewer needs to draw images (the container has no GPU), and the
+# viewer's origin treated as secure, which cross-origin isolation (SharedArrayBuffer) requires.
+services:
+  browser:
+    volumes:
+      - ./start-browser.sh:/usr/local/bin/start-browser.sh:ro

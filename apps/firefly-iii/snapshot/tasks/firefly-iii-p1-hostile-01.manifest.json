@@ -1,0 +1,21 @@
+{
+ "task": "firefly-iii-p1-hostile-01",
+ "variant": false,
+ "app": "firefly-iii",
+ "base": {
+  "app": "firefly-iii",
+  "case_id": "sweeper-051",
+  "repo": "https://github.com/firefly-iii/firefly-iii.git",
+  "commit": "9795f46bea901387d7a307e49377aaac0bc05cfe",
+  "image": "fireflyiii/core:version-5.6.9",
+  "image_digest": "fireflyiii/core@sha256:a0e6dee7ad444a0ecba7444bd4063c710add2278d0d7b7255dbc30117efda9bc",
+  "db_image": "mariadb@sha256:8020e05c4c498d06c87f0a1db010eb79bd6f8fb30e9b763d4690c34ce1e61008",
+  "src_sha256": "2048855ee3ef16ea6158ec96d847467ad2c491398b541280a82e4000ff65b095",
+  "dump_sha256": "bc051090cd91589e2cc1fe82f97a4a93c28498e6a92a1d7a289791035975bf3c"
+ },
+ "blocker_kind": "natural",
+ "seed": "apps/firefly-iii/seeds/firefly-iii-p1-hostile-01.php",
+ "seed_sha256": "c51aa7ef5129b14a8c4864c035100d558629314d2f50d28977776ee782835e4b",
+ "dump": "apps/firefly-iii/snapshot/tasks/firefly-iii-p1-hostile-01.sql.gz",
+ "dump_sha256": "936b8660cc6bea79a422c551531fe73651376d08d4782ca8ab16d78931034a59"
+}

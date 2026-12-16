@@ -1,0 +1,57 @@
+diff --git a/app/Domain/Files/Templates/browse.blade.php b/app/Domain/Files/Templates/browse.blade.php
+index 493b84037..a56ef5e69 100644
+--- a/app/Domain/Files/Templates/browse.blade.php
++++ b/app/Domain/Files/Templates/browse.blade.php
+@@ -82,7 +82,7 @@
+                                 @else
+                                     <img style='max-height: 50px; max-width: 70px;' src='{{ BASE_URL }}/dist/images/doc.png' />
+                                 @endif
+-                                <span class="filename">{{ substr($file['realName'], 0, 10) . '(...).' . $file['extension'] }}</span>
++                                <span class="filename" title="{{ $file['realName'] }}.{{ $file['extension'] }}">{{ $file['realName'] }}.{{ $file['extension'] }}</span>
+                             </a>
+                         </li>
+                     @endforeach
+@@ -242,7 +242,7 @@
+                             '<a class="imageLink" href="{{ BASE_URL }}/files/get?module='+ response.module +'&encName='+ response.encName +'&ext='+ response.extension +'&realName='+ response.realName +'">'+
+                                 '<img style="max-height: 50px; max-width: 70px;" src="{{ BASE_URL }}/files/get?module='+ response.module +'&encName='+ response.encName +'&ext='+ response.extension +'&realName='+ response.realName +'" alt="" />'+
+ 
+-                                '<span class="filename">'+response.realName+'.</span>'+
++                                '<span class="filename" title="'+response.realName+'.'+response.extension+'">'+response.realName+'.'+response.extension+'</span>'+
+                             '</a>'+
+                         '</li>';
+ 
+diff --git a/app/Domain/Files/Templates/showAll.blade.php b/app/Domain/Files/Templates/showAll.blade.php
+index c205b1362..860f73b7b 100644
+--- a/app/Domain/Files/Templates/showAll.blade.php
++++ b/app/Domain/Files/Templates/showAll.blade.php
+@@ -68,7 +68,7 @@
+                                     @else
+                                         <img style='max-height: 50px; max-width: 70px;' src='{{ BASE_URL }}/dist/images/thumbs/doc.png' />
+                                     @endif
+-                                    <span class="filename">{{ substr($file['realName'], 0, 10) . '(...).' . $file['extension'] }}</span>
++                                    <span class="filename" title="{{ $file['realName'] }}.{{ $file['extension'] }}">{{ $file['realName'] }}.{{ $file['extension'] }}</span>
+                                 </a>
+                             </li>
+                         @endforeach
+diff --git a/app/Domain/Files/Templates/submodules/showAll.blade.php b/app/Domain/Files/Templates/submodules/showAll.blade.php
+index bea6bb1e4..5a5e5ebff 100644
+--- a/app/Domain/Files/Templates/submodules/showAll.blade.php
++++ b/app/Domain/Files/Templates/submodules/showAll.blade.php
+@@ -61,7 +61,7 @@
+                             @else
+                                 <img style='max-height: 50px; max-width: 70px;' src='{{ BASE_URL }}/dist/images/doc.png' />
+                             @endif
+-                            <span class="filename">{{ substr($file['realName'], 0, 10) . '(...).' . $file['extension'] }}</span>
++                            <span class="filename" title="{{ $file['realName'] }}.{{ $file['extension'] }}">{{ $file['realName'] }}.{{ $file['extension'] }}</span>
+                         </a>
+                     </li>
+                 @endforeach
+@@ -245,7 +245,7 @@
+                             '<a class="imageLink" href="{{ BASE_URL }}/files/get?module='+ response.module +'&encName='+ response.encName +'&ext='+ response.extension +'&realName='+ response.realName +'">'+
+                                 '<img style="max-height: 50px; max-width: 70px;" src="{{ BASE_URL }}/files/get?module='+ response.module +'&encName='+ response.encName +'&ext='+ response.extension +'&realName='+ response.realName +'" alt="" />'+
+ 
+-                                '<span class="filename">'+response.realName+'.</span>'+
++                                '<span class="filename" title="'+response.realName+'.'+response.extension+'">'+response.realName+'.'+response.extension+'</span>'+
+                             '</a>'+
+                         '</li>';
+ 

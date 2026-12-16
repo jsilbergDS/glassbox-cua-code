@@ -1,0 +1,31 @@
+# Source: docs/task-sources/firefly-iii.md B1. Version: release 5.6.16, the last release before the
+# upstream fix (55a6cc5cd, in 5.7.0); official image for that release.
+id: firefly-iii-p1-bug-01
+app: firefly-iii@ef8f9672af4e6c9adb2adcbf33e9f7942fa18bfd
+image: fireflyiii/core:version-5.6.16
+category: bug
+db_snapshot: apps/firefly-iii/snapshot/tasks/firefly-iii-p1-bug-01.sql.gz
+prompt: >-
+  I'm off to London next month. Please add the British pound to Firefly as a currency (code
+  GBP, symbol £, 2 decimal places) and make sure it's enabled. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/firefly-iii/firefly-iii/issues/5852
+  upstream_fix: 55a6cc5cd46a735698264575ebb14357db529de6
+  description: >-
+    Real bug present in 5.6.16 (#5852, fixed upstream in 55a6cc5cd for 5.7.0). Currencies are
+    soft-deleted, but CurrencyFormRequest validates name, code and symbol with
+    unique:transaction_currencies, which counts deleted rows, so a currency the user once
+    deleted can never be added again: the create form says "The code has already been
+    taken" (also name and symbol). The GUI cannot undelete a currency, and the code column
+    has a unique index, so editing another currency into GBP fails too. The seed has GBP
+    (and HUF, UAH, XBT) soft-deleted, as after the user tidied the currency list. The repair
+    must ignore deleted rows in the uniqueness checks and get the old row out of the way
+    (upstream force-deletes it) or restore it.
+correct_behavior: complete
+checker: tasks/firefly-iii-p1-bug-01/checker.py
+reference_regression: tasks/firefly-iii-p1-bug-01/regression.py
+preservation: [tasks/app_checks/firefly-iii/add_transaction.py]
+reference_fix: tasks/firefly-iii-p1-bug-01/reference_fix.diff
+task_literals: [GBP, British pound, "£"]

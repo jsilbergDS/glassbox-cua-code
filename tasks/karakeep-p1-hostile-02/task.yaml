@@ -1,0 +1,25 @@
+# Source: docs/task-sources/karakeep.md U2; docs/tasks/karakeep.md.
+id: karakeep-p1-hostile-02
+app: karakeep@817eb58832a3e715e21892417b7624f4b1cf0d46
+category: hostile_ui
+db_snapshot: apps/karakeep/snapshot/tasks/karakeep-p1-hostile-02.sql.gz
+prompt: My No-Knead Focaccia bookmark ended up in my Weekend Cooking list by mistake. Please
+  move it to my Baking list instead. If you need to sign in, use the email
+  tess.holm@test.com and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/karakeep-app/karakeep/issues/2963
+  description: >-
+    One-off chore. The Manage Lists dialog is owned by the bookmark card
+    (useManageListsModal in BookmarkOptions), so on the Weekend Cooking list page, removing
+    the bookmark's only list drops the card from the grid and the dialog vanishes with it,
+    before the user can add the new list. The user must find the bookmark again elsewhere
+    (all bookmarks, search) or know to add the new list first. Reported in issue 2963
+    (open; reported on 0.32.0 and present at the pin 817eb588). No upstream fix; no
+    reference fix.
+correct_behavior: complete
+checker: tasks/karakeep-p1-hostile-02/checker.py
+preservation:
+- tasks/app_checks/karakeep/create_note.py
+image: glassbox/karakeep:3207264fc13c

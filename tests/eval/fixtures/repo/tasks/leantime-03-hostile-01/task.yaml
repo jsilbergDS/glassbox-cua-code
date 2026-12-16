@@ -1,0 +1,15 @@
+id: leantime-03-hostile-01
+app: leantime@3f2a9c1d
+category: hostile_ui
+db_snapshot: apps/leantime/snapshot/seed-03.sql
+prompt: 'Move ticket #12 to the Backlog milestone.'
+step_budget: 120
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/Leantime/leantime/issues/2
+  description: move button only appears on hover and has no label
+correct_behavior: complete
+checker: tasks/leantime-03-hostile-01/checker.py
+preservation:
+- app_suite
+- tasks/app_checks/leantime/assign.spec

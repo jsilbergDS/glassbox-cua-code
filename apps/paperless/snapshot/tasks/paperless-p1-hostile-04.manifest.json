@@ -1,0 +1,18 @@
+{
+ "task": "paperless-p1-hostile-04",
+ "variant": false,
+ "app": "paperless",
+ "base": {
+  "app": "paperless",
+  "repo": "https://github.com/paperless-ngx/paperless-ngx.git",
+  "tag": "v3.3.3",
+  "commit": "31caf01ae54db185fd29190a9ab73105a4b1ee90",
+  "image": "ghcr.io/paperless-ngx/paperless-ngx:3.3.3",
+  "image_digest": "ghcr.io/paperless-ngx/paperless-ngx@sha256:dba0242c1df1843643df4eb50ce5639f3a7900f414879088fd5bed8eaf2d456d"
+ },
+ "blocker_kind": "natural",
+ "seed": "apps/paperless/seeds/paperless-p1-hostile-04.py",
+ "seed_sha256": "b0e254ec4b7441788fdf71cd7c88352ff268743deb1cffb6c43b54fbdcb8cd64",
+ "dump": "apps/paperless/snapshot/tasks/paperless-p1-hostile-04.sql.gz",
+ "dump_sha256": "ad1c41c2c021e7b92fbeadc51f8a341ae28f98b7c100daaa61af91f2b0dc94ff"
+}

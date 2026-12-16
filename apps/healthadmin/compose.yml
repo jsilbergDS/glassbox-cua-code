@@ -1,0 +1,40 @@
+# HealthAdminBench v3 portals (som-shahlab/health-admin-bench @ b88844c, Apache-2.0): one Next.js
+# app serving the EMR, Payer A, Payer B and Fax portals on :3002. One Compose project per episode:
+# -p gb-healthadmin-<episode>.
+# There is no database: all app state is client-side, in the agent browser's localStorage
+# (key portals_state). The eval side reads it over Chromium's DevTools port, which is bound to
+# 127.0.0.1 inside the browser container (workspace.browser.yml); only a container sharing the
+# browser's network namespace (eval side, started by the docker host) can reach it.
+# `db` is a placeholder (apps/lib/episode.sh needs one). Both networks are internal.
+# APP_DEPS (snapshot `deps` file): the built node_modules, shared read-only by all episodes.
+
+name: ${COMPOSE_PROJECT_NAME:?set -p gb-healthadmin-<episode>}
+
+services:
+  db:
+    image: ${APP_IMAGE:-glassbox/healthadmin:dev}
+    init: true
+    entrypoint: ["sleep", "infinity"]
+    networks: [eval_net]
+    mem_limit: 32m
+
+  app:
+    image: ${APP_IMAGE:-glassbox/healthadmin:dev}
+    init: true
+    entrypoint: ["sh", "/opt/glassbox/start.sh"]
+    command: ["serve"]
+    volumes:
+      - ${EPISODE_DIR:?}/src:/workspace/product
+      - ${APP_DEPS:-/srv/glassbox/hab/portals}/node_modules:/srv/app/node_modules:ro
+      - ./start.sh:/opt/glassbox/start.sh:ro
+    networks:
+      app_net:
+        aliases: [healthadmin]
+      eval_net: {}
+    mem_limit: 3g
+
+networks:
+  app_net:
+    internal: true
+  eval_net:
+    internal: true

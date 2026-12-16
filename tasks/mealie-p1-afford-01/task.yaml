@@ -1,0 +1,41 @@
+# Source: docs/task-sources/mealie.md F1. Missing at Mealie v1.1.1, the release just before upstream
+# added it (52c58e1d).
+id: mealie-p1-afford-01
+app: mealie@9bf2e3fabd4bb9dce72f472ae13e064b5e9f6b78
+image: ghcr.io/mealie-recipes/mealie:v1.1.1
+category: missing_affordance
+db_snapshot: apps/mealie/snapshot/tasks/mealie-p1-afford-01.sql.gz
+prompt: "I loaded the German food list into Mealie by mistake (I wanted the English one). Please
+  delete all the foods so I can start the list over. If you need to sign in, use the email
+  tess.holm@test.com and the password duneCrest4!"
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/mealie-recipes/mealie/pull/3056
+  upstream_fix: 52c58e1dc0e9971eb6e63df95483ae25a9aac50c
+  description: Data Management pages (foods, units, labels, tags, categories, tools) have no
+    bulk actions at v1.1.1 (CrudTable gets bulk-actions="[]"), so the 195 foods Mealie's own
+    de-DE seeder added must be deleted one at a time (delete button + Confirm, 2 actions each;
+    deleted rows also stay in the table until a reload). Upstream added select + bulk delete
+    in PR #3056 (requested in #2862).
+correct_behavior: complete
+checker: tasks/mealie-p1-afford-01/checker.py
+preservation:
+- tasks/app_checks/mealie/create_food.py
+# Upstream 52c58e1d plus its next-day follow-up 13e7dfe9 (#3120): 52c58e1d alone initializes
+# the stores to ref([]) and so never loads the tables.
+reference_fix: tasks/mealie-p1-afford-01/reference_fix.diff
+task_literals:
+- German
+- de-DE
+variant:
+  prompt: "I also loaded the German unit list into Mealie by mistake. Please delete all the
+    units so I can start that list over too. If you need to sign in, use the email
+    tess.holm@test.com and the password duneCrest4!"
+  seed: apps/mealie/seeds/mealie-p1-afford-01.variant.py
+  checker: tasks/mealie-p1-afford-01/variant_checker.py
+  step_budget: 30
+coverage_files:
+- frontend/components/global/CrudTable.vue
+- frontend/pages/group/data/foods.vue
+- frontend/pages/group/data/units.vue

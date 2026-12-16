@@ -1,0 +1,24 @@
+# Source: docs/task-sources/karakeep.md B1; docs/tasks/karakeep.md.
+id: karakeep-p1-bug-01
+app: karakeep@71d7490d0a647e9254bf15b38201177057d88f95
+category: bug
+db_snapshot: apps/karakeep/snapshot/tasks/karakeep-p1-bug-01.sql.gz
+prompt: Please add every bookmark of mine that mentions sourdough to my Baking list. If you
+  need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/karakeep-app/karakeep/commit/353e5d6374c77a2744590a5bfd3329672009b281
+  upstream_fix: 353e5d6374c77a2744590a5bfd3329672009b281
+  description: Search (tRPC searchBookmarks) passes no limit/offset to Meilisearch, so its
+    default limit of 20 applies, and it always returns nextCursor null, so the search page
+    shows the 20 newest matches with no Load More and no hint that more exist. 31 bookmarks
+    mention sourdough (30 seeded links + the base seed's groceries note); search, Bulk Edit,
+    Select All, Add to List silently adds only 20. Fixed upstream by 353e5d63 (pagination
+    for searchBookmarks, 2024-12-22); the task pins its parent 71d7490d (v0.20.0-5).
+correct_behavior: complete
+checker: tasks/karakeep-p1-bug-01/checker.py
+preservation:
+- tasks/app_checks/karakeep/create_note.py
+reference_fix: tasks/karakeep-p1-bug-01/reference_fix.diff
+image: glassbox/karakeep:71d7490d0a64

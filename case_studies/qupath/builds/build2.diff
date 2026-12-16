@@ -1,0 +1,287 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index c99fb23..f94d3cc 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,6 +1,9 @@
+ ## Version 0.7.0
+ 
+ ### Enhancements
++* Annotation measurement tables now include a 'Max Feret diameter' column for area ROIs (greatest distance between any two points of the ROI, in µm when calibrated)
++* Measurement table histograms ('Show plots') now also report the 'Sum' of the plotted measurement
++* New command 'Measure > Show annotation class summary' (Ctrl/Cmd+Alt+M): per classification, the number of area annotations in the current image, their total area (mm²) and the largest maximum Feret diameter (mm)
+ * Optionally use ICC profiles with OpenSlide images (https://github.com/qupath/qupath/pull/2045)
+ * Add [ImgLib2](https://imagej.net/libs/imglib2/) and[ImgLib2 algorithm](https://imagej.net/libs/imglib2/) as dependencies (https://github.com/qupath/qupath/pull/2019)
+ * Update to Deep Java Library 0.36.0 (supports PyTorch 2.7.1) (https://github.com/qupath/qupath/pull/2059)
+diff --git a/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/MaxDiameterValue.java b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/MaxDiameterValue.java
+new file mode 100644
+index 0000000..36918db
+--- /dev/null
++++ b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/MaxDiameterValue.java
+@@ -0,0 +1,52 @@
++package qupath.lib.lazy.objects;
++
++import qupath.lib.common.GeneralTools;
++import qupath.lib.images.ImageData;
++import qupath.lib.objects.PathObject;
++import qupath.lib.roi.interfaces.ROI;
++
++/**
++ * Maximum Feret diameter (greatest distance between any two points) of an area ROI.
++ */
++class MaxDiameterValue extends ROIValue {
++
++    MaxDiameterValue(final ImageData<?> imageData) {
++        super(imageData);
++    }
++
++    @Override
++    public String getHelpText() {
++        return "Maximum Feret diameter of the selected object's ROI (greatest distance between any two points on its outline)";
++    }
++
++    @Override
++    public String getName() {
++        return hasPixelSizeMicrons() ? "Max Feret diameter " + GeneralTools.micrometerSymbol() : "Max Feret diameter px";
++    }
++
++    @Override
++    public Number getValue(final PathObject pathObject) {
++        ROI roi = pathObject.getROI();
++        if (roi == null || !roi.isArea())
++            return Double.NaN;
++        double sx = 1.0, sy = 1.0;
++        if (hasPixelSizeMicrons()) {
++            sx = pixelWidthMicrons();
++            sy = pixelHeightMicrons();
++        }
++        var coords = roi.getGeometry().convexHull().getCoordinates();
++        double maxDist2 = 0;
++        for (int i = 0; i < coords.length; i++) {
++            double xi = coords[i].x * sx, yi = coords[i].y * sy;
++            for (int j = i + 1; j < coords.length; j++) {
++                double dx = coords[j].x * sx - xi;
++                double dy = coords[j].y * sy - yi;
++                double d2 = dx * dx + dy * dy;
++                if (d2 > maxDist2)
++                    maxDist2 = d2;
++            }
++        }
++        return Math.sqrt(maxDist2);
++    }
++
++}
+diff --git a/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java
+index ab1de2e..1be0223 100644
+--- a/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java
++++ b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java
+@@ -130,6 +130,16 @@ public class PathObjectLazyValues {
+         return new PerimeterValue(imageData);
+     }
+ 
++    /**
++     * Create a measurement that extracts the maximum Feret diameter of an area ROI
++     * (the greatest distance between any two points of the ROI).
++     * @param imageData the image data used for calibration
++     * @return
++     */
++    public static LazyNumericValue<PathObject> createROIMaxDiameterMeasurement(ImageData<?> imageData) {
++        return new MaxDiameterValue(imageData);
++    }
++
+     /**
+      * Create a measurement that extracts the length of a line ROI.
+      * @param imageData the image data used for calibration
+diff --git a/qupath-gui-fx/src/main/java/qupath/lib/gui/actions/menus/MeasureMenuActions.java b/qupath-gui-fx/src/main/java/qupath/lib/gui/actions/menus/MeasureMenuActions.java
+index b712135..9ea7d0c 100644
+--- a/qupath-gui-fx/src/main/java/qupath/lib/gui/actions/menus/MeasureMenuActions.java
++++ b/qupath-gui-fx/src/main/java/qupath/lib/gui/actions/menus/MeasureMenuActions.java
+@@ -74,6 +74,10 @@ public class MeasureMenuActions implements MenuActions {
+ 		public final Action ANNOTATIONS = commonActions.MEASURE_ANNOTATIONS;
+ 		public final Action DETECTIONS = commonActions.MEASURE_DETECTIONS;
+         public final Action TMA = commonActions.MEASURE_TMA;
++
++		@ActionAccelerator("shortcut+alt+m")
++		@ActionConfig("Action.Measure.annotationClassSummary")
++		public final Action ANNOTATION_CLASS_SUMMARY = qupath.createImageDataAction(imageData -> Commands.showAnnotationClassSummary(imageData));
+ 		
+ 		@ActionMenu("Menu.Measure.GridViews")
+ 		public final Action GRID_ANNOTATIONS = commonActions.MEASURE_GRID_ANNOTATIONS;
+diff --git a/qupath-gui-fx/src/main/java/qupath/lib/gui/charts/HistogramDisplay.java b/qupath-gui-fx/src/main/java/qupath/lib/gui/charts/HistogramDisplay.java
+index 1650b89..1d097b0 100644
+--- a/qupath-gui-fx/src/main/java/qupath/lib/gui/charts/HistogramDisplay.java
++++ b/qupath-gui-fx/src/main/java/qupath/lib/gui/charts/HistogramDisplay.java
+@@ -332,6 +332,7 @@ public class HistogramDisplay implements ParameterChangeListener {
+ 			stats.add(new SimpleDoubleProperty(null, "Std.Dev", Double.NaN));
+ 			stats.add(new SimpleDoubleProperty(null, "Min", Double.NaN));
+ 			stats.add(new SimpleDoubleProperty(null, "Max", Double.NaN));
++			stats.add(new SimpleDoubleProperty(null, "Sum", Double.NaN));
+ 			table.getItems().setAll(stats);
+ 			return;
+ 		}
+@@ -342,6 +343,7 @@ public class HistogramDisplay implements ParameterChangeListener {
+ 		stats.add(new SimpleDoubleProperty(null, "Std.Dev", histogram.getStdDev()));
+ 		stats.add(new SimpleDoubleProperty(null, "Min", histogram.getMinValue()));
+ 		stats.add(new SimpleDoubleProperty(null, "Max", histogram.getMaxValue()));
++		stats.add(new SimpleDoubleProperty(null, "Sum", histogram.getSum()));
+ 		table.getItems().setAll(stats);
+ 	}
+ 
+diff --git a/qupath-gui-fx/src/main/java/qupath/lib/gui/commands/AnnotationClassSummaryCommand.java b/qupath-gui-fx/src/main/java/qupath/lib/gui/commands/AnnotationClassSummaryCommand.java
+new file mode 100644
+index 0000000..3eae2f0
+--- /dev/null
++++ b/qupath-gui-fx/src/main/java/qupath/lib/gui/commands/AnnotationClassSummaryCommand.java
+@@ -0,0 +1,106 @@
++/*-
++ * #%L
++ * This file is part of QuPath.
++ * %%
++ * QuPath is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation, either version 3 of the
++ * License, or (at your option) any later version.
++ *
++ * QuPath is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with QuPath.  If not, see <https://www.gnu.org/licenses/>.
++ * #L%
++ */
++
++package qupath.lib.gui.commands;
++
++import java.util.Map;
++import java.util.TreeMap;
++
++import javafx.scene.control.ButtonType;
++import javafx.scene.control.TextArea;
++import qupath.fx.dialogs.Dialogs;
++import qupath.lib.images.ImageData;
++import qupath.lib.lazy.objects.PathObjectLazyValues;
++import qupath.lib.objects.PathObject;
++
++/**
++ * Show a per-classification summary of the area annotations in an image:
++ * number of annotations, total area, and the largest maximum Feret diameter
++ * (greatest distance across any single annotation).
++ */
++class AnnotationClassSummaryCommand {
++
++	private static class ClassSummary {
++		int count;
++		double totalArea;
++		double maxFeret;
++	}
++
++	/**
++	 * Format a value with (at least) 4 significant figures, without using scientific notation.
++	 */
++	private static String formatSignificant(double value) {
++		if (!Double.isFinite(value) || value == 0)
++			return Double.toString(value);
++		return new java.math.BigDecimal(value).round(new java.math.MathContext(4)).toPlainString();
++	}
++
++	static void showSummary(ImageData<?> imageData) {
++		if (imageData == null)
++			return;
++		var cal = imageData.getServer().getPixelCalibration();
++		boolean calibrated = cal.hasPixelSizeMicrons();
++		double pw = calibrated ? cal.getPixelWidthMicrons() : 1.0;
++		double ph = calibrated ? cal.getPixelHeightMicrons() : 1.0;
++		var feret = PathObjectLazyValues.createROIMaxDiameterMeasurement(imageData);
++
++		Map<String, ClassSummary> map = new TreeMap<>();
++		for (PathObject annotation : imageData.getHierarchy().getAnnotationObjects()) {
++			var roi = annotation.getROI();
++			if (roi == null || !roi.isArea())
++				continue;
++			var pathClass = annotation.getPathClass();
++			String name = pathClass == null ? "Unclassified" : pathClass.toString();
++			var summary = map.computeIfAbsent(name, k -> new ClassSummary());
++			summary.count++;
++			summary.totalArea += roi.getScaledArea(pw, ph);
++			double d = feret.getValue(annotation).doubleValue();
++			if (Double.isFinite(d))
++				summary.maxFeret = Math.max(summary.maxFeret, d);
++		}
++
++		var sb = new StringBuilder();
++		String name = imageData.getServerMetadata().getName();
++		sb.append(name == null ? "" : name).append("\n\n");
++		if (map.isEmpty())
++			sb.append("No area annotations found\n");
++		for (var entry : map.entrySet()) {
++			var s = entry.getValue();
++			sb.append(entry.getKey()).append(":\n");
++			sb.append("  Count: ").append(s.count).append("\n");
++			if (calibrated) {
++				sb.append(String.format("  Largest max Feret diameter: %s mm%n", formatSignificant(s.maxFeret / 1000.0)));
++				sb.append(String.format("  Total area: %s mm^2%n", formatSignificant(s.totalArea / 1e6)));
++			} else {
++				sb.append(String.format("  Largest max Feret diameter: %.2f px%n", s.maxFeret));
++				sb.append(String.format("  Total area: %.2f px^2%n", s.totalArea));
++			}
++		}
++		var textArea = new TextArea(sb.toString().strip());
++		textArea.setEditable(false);
++		textArea.setPrefRowCount(Math.min(30, 3 + 4 * Math.max(1, map.size())));
++		Dialogs.builder()
++			.title("Annotation class summary")
++			.content(textArea)
++			.buttons(ButtonType.CLOSE)
++			.resizable()
++			.showAndWait();
++	}
++
++}
+diff --git a/qupath-gui-fx/src/main/java/qupath/lib/gui/commands/Commands.java b/qupath-gui-fx/src/main/java/qupath/lib/gui/commands/Commands.java
+index ae56860..b89c937 100644
+--- a/qupath-gui-fx/src/main/java/qupath/lib/gui/commands/Commands.java
++++ b/qupath-gui-fx/src/main/java/qupath/lib/gui/commands/Commands.java
+@@ -523,7 +523,16 @@ public class Commands {
+ 	}
+ 	
+ 	
+-	/**
++		/**
++	 * Show a per-classification summary of area annotations for the specified image
++	 * (count, total area and largest maximum Feret diameter).
++	 * @param imageData the image data
++	 */
++	public static void showAnnotationClassSummary(ImageData<?> imageData) {
++		AnnotationClassSummaryCommand.showSummary(imageData);
++	}
++	
++/**
+ 	 * Show a simple dialog for viewing (and optionally removing) detection measurements.
+ 	 * @param qupath the qupath GUI
+ 	 * @param imageData the image data
+diff --git a/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java b/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java
+index 075441f..7c8fd01 100644
+--- a/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java
++++ b/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java
+@@ -54,6 +54,7 @@ class RoiPropertyValueFactory implements PathObjectValueFactory {
+             if (annotationRois.stream().anyMatch(ROI::isArea)) {
+                 measurements.add(PathObjectLazyValues.createROIAreaMeasurement(wrapper.getImageData()));
+                 measurements.add(PathObjectLazyValues.createROIPerimeterMeasurement(wrapper.getImageData()));
++                measurements.add(PathObjectLazyValues.createROIMaxDiameterMeasurement(wrapper.getImageData()));
+             }
+             // Add line length measurements, if we have any lines
+             if (annotationRois.stream().anyMatch(ROI::isLine)) {
+diff --git a/qupath-gui-fx/src/main/resources/qupath/lib/gui/localization/qupath-gui-strings.properties b/qupath-gui-fx/src/main/resources/qupath/lib/gui/localization/qupath-gui-strings.properties
+index 34cdde0..dd35757 100644
+--- a/qupath-gui-fx/src/main/resources/qupath/lib/gui/localization/qupath-gui-strings.properties
++++ b/qupath-gui-fx/src/main/resources/qupath/lib/gui/localization/qupath-gui-strings.properties
+@@ -588,6 +588,8 @@ Action.Measure.maps = Show measurement maps
+ Action.Measure.maps.description = View detection measurements in context using interactive, color-coded maps
+ Action.Measure.manager = Show measurement manager
+ Action.Measure.manager.description = View and optionally delete detection measurements
++Action.Measure.annotationClassSummary = Show annotation class summary
++Action.Measure.annotationClassSummary.description = Summarize area annotations in the current image by classification: count, total area and largest maximum Feret diameter
+ Action.Measure.export = Export measurements...
+ Action.Measure.export.description = Export summary measurements for multiple images within a project
+ 

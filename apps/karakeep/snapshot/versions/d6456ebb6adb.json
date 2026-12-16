@@ -1,0 +1,9 @@
+{
+ "app": "karakeep",
+ "commit": "d6456ebb6adb05eb8b5705bf44dc5ad77948c634",
+ "snapshot": "karakeep@v-d6456ebb6adb",
+ "image": "glassbox/karakeep:d6456ebb6adb",
+ "sweeper_reference": "12d3371d12d5709adc6e23b53792cf1dc28a8a06",
+ "sweeper_fix": "ancestor",
+ "built_at": "2026-10-21T20:44:58Z"
+}

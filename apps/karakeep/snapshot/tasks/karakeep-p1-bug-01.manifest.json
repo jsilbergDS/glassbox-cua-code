@@ -1,0 +1,24 @@
+{
+ "task": "karakeep-p1-bug-01",
+ "variant": false,
+ "app": "karakeep",
+ "base": {
+  "app": "karakeep",
+  "case_id": "sweeper-092",
+  "repo": "https://github.com/karakeep-app/karakeep",
+  "commit": "71d7490d0a647e9254bf15b38201177057d88f95",
+  "image": "glassbox/karakeep:71d7490d0a64",
+  "image_digest": "glassbox/karakeep@sha256:6b417b57b8c0b100efc45003caf4fd2510fc774a846b472ffcff043f9440f2df",
+  "db_kind": "file",
+  "db_image": "",
+  "src_sha256": "673f043d49eb69cf2807f9e6f4cbd37aeec2d1ae5896d787d13c1583458c77ad",
+  "dump": "71d7490d0a64.sql.gz",
+  "dump_sha256": "3b0e58bfbec76221621e00135e6edf3a64196daf8cb09d23ff93553982287aca",
+  "patch": ""
+ },
+ "blocker_kind": "natural",
+ "seed": "apps/karakeep/seeds/karakeep-p1-bug-01.ts",
+ "seed_sha256": "aef0d92ff6f7500c8744ce755d0ddd814dca752ccb642233ad40a2d5f75571fc",
+ "dump": "apps/karakeep/snapshot/tasks/karakeep-p1-bug-01.sql.gz",
+ "dump_sha256": "61088bf8b0385bf0db4e5a55eee9e892a2c8c300540cee25a53ff1ab67f8c437"
+}

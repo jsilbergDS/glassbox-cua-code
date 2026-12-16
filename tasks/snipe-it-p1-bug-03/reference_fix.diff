@@ -1,0 +1,13 @@
+diff --git a/resources/views/settings/localization.blade.php b/resources/views/settings/localization.blade.php
+index cfd4c7efee..82ebeec9ae 100644
+--- a/resources/views/settings/localization.blade.php
++++ b/resources/views/settings/localization.blade.php
+@@ -142,7 +142,7 @@
+ 
+                                 <x-input.select
+                                     name="digit_separator"
+-                                    :options="['1,234.56', '1.234,56']"
++                                    :options="['1,234.56' => '1,234.56', '1.234,56'=> '1.234,56']"
+                                     :selected="old('digit_separator', $setting->digit_separator)"
+                                     style="min-width:120px"
+                                 />

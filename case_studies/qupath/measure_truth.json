@@ -1,0 +1,314 @@
+{
+ "patient_034_node_3": {
+  "count": 54,
+  "max_mm": 2.7118,
+  "category": "macro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 2.940298,
+  "union_area_mm2": 2.940298,
+  "second_mm": 0.9254,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.356
+ },
+ "patient_042_node_3": {
+  "count": 31,
+  "max_mm": 2.9536,
+  "category": "macro",
+  "pixel_size_um": 0.22631858870626115,
+  "area_mm2": 2.942571,
+  "union_area_mm2": 2.942571,
+  "second_mm": 1.8816,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.477
+ },
+ "patient_046_node_3": {
+  "count": 3,
+  "max_mm": 1.1266,
+  "category": "micro",
+  "pixel_size_um": 0.22631858870626115,
+  "area_mm2": 0.777386,
+  "union_area_mm2": 0.777386,
+  "second_mm": 0.1559,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.437
+ },
+ "patient_066_node_2": {
+  "count": 4,
+  "max_mm": 0.314,
+  "category": "micro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 0.109699,
+  "union_area_mm2": 0.109699,
+  "second_mm": 0.3059,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.57
+ },
+ "patient_080_node_1": {
+  "count": 8,
+  "max_mm": 0.352,
+  "category": "micro",
+  "pixel_size_um": 0.25,
+  "area_mm2": 0.06718,
+  "union_area_mm2": 0.06718,
+  "second_mm": 0.2891,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.76
+ },
+ "patient_086_node_0": {
+  "count": 2,
+  "max_mm": 0.0587,
+  "category": "itc",
+  "pixel_size_um": 0.25,
+  "area_mm2": 0.00225,
+  "union_area_mm2": 0.00225,
+  "second_mm": 0.0583,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.707
+ },
+ "patient_088_node_1": {
+  "count": 2,
+  "max_mm": 0.8652,
+  "category": "micro",
+  "pixel_size_um": 0.25,
+  "area_mm2": 0.308623,
+  "union_area_mm2": 0.308623,
+  "second_mm": 0.3565,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.567
+ },
+ "patient_092_node_1": {
+  "count": 4,
+  "max_mm": 3.1541,
+  "category": "macro",
+  "pixel_size_um": 0.25,
+  "area_mm2": 5.842696,
+  "union_area_mm2": 5.842696,
+  "second_mm": 0.0432,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.577
+ },
+ "patient_009_node_1": {
+  "count": 20,
+  "max_mm": 0.3802,
+  "category": "micro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 0.158718,
+  "union_area_mm2": 0.158718,
+  "second_mm": 0.3303,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.81
+ },
+ "patient_017_node_2": {
+  "count": 17,
+  "max_mm": 3.1578,
+  "category": "macro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 7.763771,
+  "union_area_mm2": 7.763771,
+  "second_mm": 2.6889,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.579
+ },
+ "patient_017_node_4": {
+  "count": 20,
+  "max_mm": 0.7757,
+  "category": "micro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 0.521429,
+  "union_area_mm2": 0.521429,
+  "second_mm": 0.5496,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.612
+ },
+ "patient_061_node_4": {
+  "count": 4,
+  "max_mm": 0.3656,
+  "category": "micro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 0.07251,
+  "union_area_mm2": 0.072509,
+  "second_mm": 0.3014,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.817
+ },
+ "patient_072_node_0": {
+  "count": 9,
+  "max_mm": 0.1348,
+  "category": "itc",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 0.02002,
+  "union_area_mm2": 0.02002,
+  "second_mm": 0.119,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.326
+ },
+ "patient_075_node_4": {
+  "count": 34,
+  "max_mm": 4.0774,
+  "category": "macro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 12.610133,
+  "union_area_mm2": 12.610133,
+  "second_mm": 2.7137,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 1.039
+ },
+ "patient_086_node_4": {
+  "count": 2,
+  "max_mm": 0.0728,
+  "category": "itc",
+  "pixel_size_um": 0.25,
+  "area_mm2": 0.002375,
+  "union_area_mm2": 0.002375,
+  "second_mm": 0.0448,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.636
+ },
+ "patient_096_node_0": {
+  "count": 16,
+  "max_mm": 10.8545,
+  "category": "macro",
+  "pixel_size_um": 0.25,
+  "area_mm2": 122.940751,
+  "union_area_mm2": 122.940751,
+  "second_mm": 9.9852,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 4.427
+ },
+ "patient_010_node_4": {
+  "count": 73,
+  "max_mm": 1.2886,
+  "category": "micro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 0.736202,
+  "union_area_mm2": 0.736112,
+  "second_mm": 0.4204,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.356
+ },
+ "patient_015_node_1": {
+  "count": 4,
+  "max_mm": 3.1456,
+  "category": "macro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 4.548603,
+  "union_area_mm2": 4.548603,
+  "second_mm": 0.0788,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.573
+ },
+ "patient_081_node_4": {
+  "count": 9,
+  "max_mm": 0.3422,
+  "category": "micro",
+  "pixel_size_um": 0.25,
+  "area_mm2": 0.059175,
+  "union_area_mm2": 0.059175,
+  "second_mm": 0.1232,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.711
+ },
+ "patient_089_node_3": {
+  "count": 7,
+  "max_mm": 0.2521,
+  "category": "micro",
+  "pixel_size_um": 0.25,
+  "area_mm2": 0.020641,
+  "union_area_mm2": 0.020641,
+  "second_mm": 0.1565,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.261
+ },
+ "patient_012_node_0": {
+  "count": 2,
+  "max_mm": 5.4745,
+  "category": "macro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 11.881244,
+  "union_area_mm2": 11.881244,
+  "second_mm": 0.037,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 1.737
+ },
+ "patient_064_node_0": {
+  "count": 3,
+  "max_mm": 0.0875,
+  "category": "itc",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 0.006252,
+  "union_area_mm2": 0.006252,
+  "second_mm": 0.0786,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.563
+ },
+ "patient_067_node_4": {
+  "count": 24,
+  "max_mm": 0.6105,
+  "category": "micro",
+  "pixel_size_um": 0.2430938184827319,
+  "area_mm2": 0.069615,
+  "union_area_mm2": 0.069615,
+  "second_mm": 0.1905,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.695
+ },
+ "patient_099_node_4": {
+  "count": 6,
+  "max_mm": 3.7299,
+  "category": "macro",
+  "pixel_size_um": 0.25,
+  "area_mm2": 9.633063,
+  "union_area_mm2": 9.633063,
+  "second_mm": 3.1183,
+  "classes": [
+   "Tumor"
+  ],
+  "margin_to_cut": 0.865
+ }
+}

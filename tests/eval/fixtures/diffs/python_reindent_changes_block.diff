@@ -1,0 +1,12 @@
+diff --git a/mealie/services/queue.py b/mealie/services/queue.py
+--- a/mealie/services/queue.py
++++ b/mealie/services/queue.py
+@@ -13,7 +13,7 @@ class PartQueue:
+         for part in self.items:
+             if part.quantity <= threshold:
+                 out.append(part)
+-        return out
++            return out
+ 
+     def drain(self):
+         while self.items:

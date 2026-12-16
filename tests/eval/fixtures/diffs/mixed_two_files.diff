@@ -1,0 +1,24 @@
+diff --git a/app/Domain/Tickets/Services/Tickets.php b/app/Domain/Tickets/Services/Tickets.php
+--- a/app/Domain/Tickets/Services/Tickets.php
++++ b/app/Domain/Tickets/Services/Tickets.php
+@@ -18,7 +18,7 @@ class Tickets
+         $moved = 0;
+         foreach ($ids as $id) {
+             $ticket = $this->repo->getTicket($id);
+-            // Skip tickets the user cannot edit.
++            // Skip read-only tickets.
+             if (! $this->canEdit($ticket)) {
+                 continue;
+             }
+diff --git a/internal/budget/budget.go b/internal/budget/budget.go
+--- a/internal/budget/budget.go
++++ b/internal/budget/budget.go
+@@ -7,7 +7,7 @@ import (
+ 
+ // Overspent reports whether spending exceeds the limit.
+ func Overspent(spent, limit int64) bool {
+-	return spent > limit
++	return spent >= limit
+ }
+ 
+ func Expire(b *Budget, now time.Time) {

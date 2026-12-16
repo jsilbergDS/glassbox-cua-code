@@ -1,0 +1,223 @@
+{
+ "hf_repo": "zlab-princeton/SWEeper-Bench",
+ "hf_revision": "f10cd684be52322667f1373c8295624e13791b8f",
+ "apps": [
+  {
+   "case_id": "sweeper-051",
+   "slug": "firefly-iii",
+   "repo": "https://github.com/firefly-iii/firefly-iii",
+   "base_commit": "e316d9ce6dcd49cf07770796e8f79acb65487265",
+   "reference_commit": "048db14a08f877f8eecfc79f788a5cbcdfe8fe35",
+   "image": {
+    "image": "ghcr.io/evigbyen/sweeper-051:alpha",
+    "image_digest": "sha256:12302832c76eb6d343152c1ccd9dac5f2d91c80f8ffaea8adac65be42ac1df0a",
+    "archs": [
+     "amd64"
+    ],
+    "size_mb": 300,
+    "runtimes": [
+     "PHP"
+    ],
+    "db_engines": [
+     "MySQL/MariaDB",
+     "SQLite",
+     "Redis"
+    ],
+    "primary_db": "MySQL/MariaDB",
+    "db_in_app_image": true,
+    "has_seed_script": true
+   },
+   "repo_meta": {
+    "n_files": 2431,
+    "languages": {
+     "PHP": 1364,
+     "JavaScript": 182,
+     "Vue": 102
+    },
+    "license": "AGPL-3.0",
+    "license_file": "COPYING",
+    "n_test_files": 44,
+    "test_configs": [
+     "phpunit.xml"
+    ],
+    "manifests": [
+     "composer.json",
+     "package.json"
+    ]
+   },
+   "stack": "PHP"
+  },
+  {
+   "case_id": "sweeper-092",
+   "slug": "karakeep",
+   "repo": "https://github.com/karakeep-app/karakeep",
+   "base_commit": "e1feeceda475b117dde99a971f87e20a149f7edf",
+   "reference_commit": "12d3371d12d5709adc6e23b53792cf1dc28a8a06",
+   "image": {
+    "image": "ghcr.io/evigbyen/sweeper-092:alpha",
+    "image_digest": "sha256:0379014561218ae4f92e4b36a343daf00b01621ff84e79e5511d05a137f48cbf",
+    "archs": [
+     "amd64"
+    ],
+    "size_mb": 1121,
+    "runtimes": [
+     "Node"
+    ],
+    "db_engines": [
+     "MySQL/MariaDB",
+     "SQLite"
+    ],
+    "primary_db": "MySQL/MariaDB",
+    "db_in_app_image": true,
+    "has_seed_script": false
+   },
+   "repo_meta": {
+    "n_files": 610,
+    "languages": {
+     "TypeScript": 309,
+     "JavaScript": 11
+    },
+    "license": "AGPL-3.0",
+    "license_file": "LICENSE",
+    "n_test_files": 3,
+    "test_configs": [
+     "vitest.config.ts"
+    ],
+    "manifests": [
+     "package.json"
+    ]
+   },
+   "stack": "Node"
+  },
+  {
+   "case_id": "sweeper-097",
+   "slug": "leantime",
+   "repo": "https://github.com/Leantime/leantime",
+   "base_commit": "8a5c4e00de4cd6d258e54fcdc77fac88a7cf87c4",
+   "reference_commit": "73286318a52ea039c00bc7b843ff0d73ea22c594",
+   "image": {
+    "image": "ghcr.io/evigbyen/sweeper-097:alpha",
+    "image_digest": "sha256:18eae13b1d30707ce7913b07eea9e3c211dbcff3b30c8a0a9b27595e5cf2a492",
+    "archs": [
+     "amd64"
+    ],
+    "size_mb": 362,
+    "runtimes": [
+     "PHP"
+    ],
+    "db_engines": [
+     "MySQL/MariaDB",
+     "SQLite"
+    ],
+    "primary_db": "MySQL/MariaDB",
+    "db_in_app_image": true,
+    "has_seed_script": true
+   },
+   "repo_meta": {
+    "n_files": 1698,
+    "languages": {
+     "PHP": 1023,
+     "JavaScript": 94
+    },
+    "license": "AGPL-3.0",
+    "license_file": "LICENSE",
+    "n_test_files": 107,
+    "test_configs": [
+     "phpunit.xml"
+    ],
+    "manifests": [
+     "composer.json",
+     "package.json"
+    ]
+   },
+   "stack": "PHP"
+  },
+  {
+   "case_id": "sweeper-110",
+   "slug": "mealie",
+   "repo": "https://github.com/mealie-recipes/mealie",
+   "base_commit": "fcd4854cb87ecdc396ebf5660f3aa6ad188d3247",
+   "reference_commit": "416d7525fc73a3e8342045ad671ce765b95d930f",
+   "image": {
+    "image": "ghcr.io/evigbyen/sweeper-110:alpha",
+    "image_digest": "sha256:fe5fca9b553d3e9b22bfc13960238a32b6d6de9ed64935590655f1bfde2fa7b1",
+    "archs": [
+     "amd64"
+    ],
+    "size_mb": 1035,
+    "runtimes": [
+     "Python"
+    ],
+    "db_engines": [
+     "MySQL/MariaDB",
+     "SQLite"
+    ],
+    "primary_db": "MySQL/MariaDB",
+    "db_in_app_image": true,
+    "has_seed_script": false
+   },
+   "repo_meta": {
+    "n_files": 1290,
+    "languages": {
+     "Python": 495,
+     "Vue": 175,
+     "TypeScript": 140,
+     "JavaScript": 7
+    },
+    "license": "AGPL-3.0",
+    "license_file": "LICENSE",
+    "n_test_files": 158,
+    "test_configs": [
+     "vitest.config.js"
+    ],
+    "manifests": [
+     "pyproject.toml"
+    ]
+   },
+   "stack": "Python"
+  },
+  {
+   "case_id": "sweeper-168",
+   "slug": "snipe-it",
+   "repo": "https://github.com/grokability/snipe-it",
+   "base_commit": "32a2eed5ecbb6b8889e7c80da47fa93a0e5ed190",
+   "reference_commit": "6703448b80c2fd6acdc83fe398b81d4372b9784c",
+   "image": {
+    "image": "ghcr.io/evigbyen/sweeper-168:alpha",
+    "image_digest": "sha256:5014369cc10b1215d7bdb97df87b42b722acaa55f915fa1ea13b80c101787005",
+    "archs": [
+     "amd64"
+    ],
+    "size_mb": 341,
+    "runtimes": [
+     "PHP"
+    ],
+    "db_engines": [
+     "MySQL/MariaDB",
+     "SQLite"
+    ],
+    "primary_db": "MySQL/MariaDB",
+    "db_in_app_image": true,
+    "has_seed_script": true
+   },
+   "repo_meta": {
+    "n_files": 7960,
+    "languages": {
+     "PHP": 7438,
+     "JavaScript": 71
+    },
+    "license": "AGPL-3.0",
+    "license_file": "LICENSE",
+    "n_test_files": 312,
+    "test_configs": [
+     "phpunit.xml"
+    ],
+    "manifests": [
+     "composer.json",
+     "package.json"
+    ]
+   },
+   "stack": "PHP"
+  }
+ ]
+}

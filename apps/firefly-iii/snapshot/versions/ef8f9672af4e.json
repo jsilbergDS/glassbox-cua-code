@@ -1,0 +1,9 @@
+{
+ "app": "firefly-iii",
+ "commit": "ef8f9672af4e6c9adb2adcbf33e9f7942fa18bfd",
+ "snapshot": "firefly-iii@v-ef8f9672af4e",
+ "image": "fireflyiii/core:version-5.6.16",
+ "sweeper_reference": "048db14a08f877f8eecfc79f788a5cbcdfe8fe35",
+ "sweeper_fix": "ancestor",
+ "built_at": "2026-10-21T17:21:19Z"
+}

@@ -1,0 +1,15 @@
+diff --git a/public/v1/js/ff/rules/select-transactions.js b/public/v1/js/ff/rules/select-transactions.js
+index ef66d2d17..92a546534 100644
+--- a/public/v1/js/ff/rules/select-transactions.js
++++ b/public/v1/js/ff/rules/select-transactions.js
+@@ -29,7 +29,7 @@ $(document).ready(function () {
+             }
+         );
+     }
+-    $('form.form-horizontal').on('submit', function () {
+-        return confirm(askReadWarning);
+-    });
++    // $('form.form-horizontal').on('submit', function () {
++    //     return confirm(askReadWarning);
++    // });
+ });

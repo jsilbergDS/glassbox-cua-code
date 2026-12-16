@@ -1,0 +1,124 @@
+diff --git a/app/Domain/Tickets/Controllers/DuplicateTicket.php b/app/Domain/Tickets/Controllers/DuplicateTicket.php
+new file mode 100644
+index 000000000..a80d759a2
+--- /dev/null
++++ b/app/Domain/Tickets/Controllers/DuplicateTicket.php
+@@ -0,0 +1,79 @@
++<?php
++
++namespace Leantime\Domain\Tickets\Controllers;
++
++use Illuminate\Contracts\Container\BindingResolutionException;
++use Leantime\Core\Auth\Permissions\RequiresPermission;
++use Leantime\Core\Controller\Controller;
++use Leantime\Core\Controller\Frontcontroller as FrontcontrollerCore;
++use Leantime\Domain\Tickets\Permissions\TicketsPermissions;
++use Leantime\Domain\Tickets\Services\Tickets as TicketService;
++use Symfony\Component\HttpFoundation\Response;
++
++/**
++ * Duplicate a To-Do: a new To-Do (status New) with the original's description, tags,
++ * milestone, assignee, priority, effort, sprint and type, under a new title.
++ */
++class DuplicateTicket extends Controller
++{
++    private TicketService $ticketService;
++
++    public function init(TicketService $ticketService): void
++    {
++        $this->ticketService = $ticketService;
++    }
++
++    /**
++     * @throws BindingResolutionException
++     */
++    #[RequiresPermission(TicketsPermissions::CREATE)]
++    public function get($params): Response
++    {
++        $ticket = $this->ticketService->getTicket($params['id'] ?? '');
++
++        if (! $ticket) {
++            return $this->tpl->displayPartial('errors.error404', responseCode: 404);
++        }
++
++        $this->tpl->assign('ticket', $ticket);
++
++        return $this->tpl->displayPartial('tickets.duplicateTicket');
++    }
++
++    /**
++     * @throws BindingResolutionException
++     */
++    #[RequiresPermission(TicketsPermissions::CREATE)]
++    public function post($params): Response
++    {
++        $ticketId = (int) ($_GET['id'] ?? 0);
++        $ticket = $ticketId > 0 ? $this->ticketService->getTicket($ticketId) : false;
++        $headline = trim((string) ($params['headline'] ?? ''));
++
++        if ($ticket && $headline !== '') {
++            $newId = $this->ticketService->addTicket([
++                'headline' => $headline,
++                'type' => $ticket->type,
++                'description' => $ticket->description,
++                'projectId' => $ticket->projectId,
++                'editorId' => $ticket->editorId,
++                'status' => 3,
++                'tags' => $ticket->tags,
++                'sprint' => $ticket->sprint,
++                'storypoints' => $ticket->storypoints,
++                'priority' => $ticket->priority,
++                'milestoneid' => $ticket->milestoneid,
++            ]);
++
++            if (is_int($newId) && $newId > 0) {
++                $this->tpl->setNotification('To-Do duplicated', 'success');
++
++                return FrontcontrollerCore::redirect(BASE_URL.'/tickets/duplicateTicket/'.$ticketId.'?closeModal=true');
++            }
++        }
++
++        $this->tpl->setNotification('Could not duplicate the To-Do', 'error');
++
++        return FrontcontrollerCore::redirect(BASE_URL.'/tickets/duplicateTicket/'.$ticketId);
++    }
++}
+diff --git a/app/Domain/Tickets/Templates/duplicateTicket.blade.php b/app/Domain/Tickets/Templates/duplicateTicket.blade.php
+new file mode 100644
+index 000000000..ccf186a39
+--- /dev/null
++++ b/app/Domain/Tickets/Templates/duplicateTicket.blade.php
+@@ -0,0 +1,21 @@
++<h4 class="widgettitle title-light">Duplicate To-Do</h4>
++
++{!! $tpl->displayNotification() !!}
++
++<form method="post" action="{{ BASE_URL }}/tickets/duplicateTicket/{{ $ticket->id }}" class="formModal">
++    <p>Creates a new To-Do with the same description, tags, milestone, assignee, priority and
++        effort as #{{ $ticket->id }} - {{ $ticket->headline }}. Its status starts at New.</p>
++    <br />
++    <label for="duplicateHeadline">Title of the new To-Do</label>
++    <input type="text" id="duplicateHeadline" name="headline" value="{{ $ticket->headline }}" style="width:100%;" />
++    <br /><br />
++    <x-global::forms.button tag="input" inputType="submit" contentRole="primary" labelText="Duplicate" name="duplicate" />
++    <x-global::forms.button tag="a" class="pull-right" link="javascript:void(0);" onclick="jQuery.nmTop().close();" contentRole="tertiary">{!! __('buttons.back') !!}</x-global::forms.button>
++    <div class="clearall"></div>
++</form>
++
++<script>
++    @if (isset($_GET['closeModal']))
++        jQuery.nmTop().close();
++    @endif
++</script>
+diff --git a/app/Domain/Tickets/Templates/partials/ticketsubmenu.blade.php b/app/Domain/Tickets/Templates/partials/ticketsubmenu.blade.php
+index fa295760d..f089f1f02 100644
+--- a/app/Domain/Tickets/Templates/partials/ticketsubmenu.blade.php
++++ b/app/Domain/Tickets/Templates/partials/ticketsubmenu.blade.php
+@@ -17,6 +17,7 @@
+             <li><a href="#/tickets/showTicket/{{ $ticket["id"] }}" class=''><i class="fa fa-edit"></i> {{  __("links.edit_todo") }}</a></li>
+             @dispatchEvent("beforeMoveTicket", ["ticket"=>$ticket])
+             <li><a href="#/tickets/moveTicket/{{ $ticket["id"] }}" class=""><i class="fa-solid fa-arrow-right-arrow-left"></i> {{  __("links.move_todo") }}</a></li>
++            <li><a href="#/tickets/duplicateTicket/{{ $ticket["id"] }}" class="duplicateTicketLink"><i class="fa fa-copy"></i> Duplicate To-Do</a></li>
+             @if($allowSubtaskCreation)
+             <li><a  href="javascript:void(0);" onclick="jQuery('#subtask-form-{{$ticket['id']}}').toggle();"
+                     class="add-subtask-link">

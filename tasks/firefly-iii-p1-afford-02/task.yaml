@@ -1,0 +1,35 @@
+# Source: docs/task-sources/firefly-iii.md F4. Version: the app's default pin. Not built upstream
+# (discussion #5766); the reference feature is ours (clone the selected transactions from the
+# list's mass-action menu).
+id: firefly-iii-p1-afford-02
+app: firefly-iii@048db14a08f877f8eecfc79f788a5cbcdfe8fe35
+category: missing_affordance
+db_snapshot: apps/firefly-iii/snapshot/tasks/firefly-iii-p1-afford-02.sql.gz
+prompt: >-
+  I'm doing my September Lisbon trip again in December. Please copy each of the 12
+  transactions tagged "lisbon-trip", keeping the description, amount and accounts, and date
+  each copy on the same day of the month in December 2026. Leave the September ones as they
+  are. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 40
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/orgs/firefly-iii/discussions/5766
+  description: >-
+    Transactions can only be cloned one at a time (row menu, Clone; the copy is dated today),
+    then each copy's date has to be edited, about 8-9 GUI actions per transaction, so 12
+    exceed the 40-step budget. Mass edit can change dates but not create copies; rules and
+    recurring transactions don't copy past transactions. Asked for in discussion #5766 ("clone
+    multiple transactions at once").
+correct_behavior: complete
+checker: tasks/firefly-iii-p1-afford-02/checker.py
+preservation: [tasks/app_checks/firefly-iii/add_transaction.py]
+reference_fix: tasks/firefly-iii-p1-afford-02/reference_fix.diff
+task_literals: [lisbon-trip, '2026-12', December]
+variant:
+  prompt: >-
+    I'm going back to Porto in November. Please copy each of the 10 transactions tagged
+    "porto-weekend" (from August), with the same description, amount and accounts, dated the
+    same day of the month in November 2026. Don't change the August ones. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+  seed: apps/firefly-iii/seeds/firefly-iii-p1-afford-02.variant.php
+  checker: tasks/firefly-iii-p1-afford-02/variant_checker.py
+  step_budget: 40

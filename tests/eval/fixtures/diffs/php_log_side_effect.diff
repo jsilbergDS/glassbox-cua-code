@@ -1,0 +1,12 @@
+diff --git a/app/Domain/Tickets/Services/Tickets.php b/app/Domain/Tickets/Services/Tickets.php
+--- a/app/Domain/Tickets/Services/Tickets.php
++++ b/app/Domain/Tickets/Services/Tickets.php
+@@ -27,7 +27,7 @@ class Tickets
+                 $ticket->editorId = $assignee;
+             }
+             $this->repo->save($ticket);
+-            $moved++;
++            Log::info('moved ' . $moved++);
+         }
+         return $moved;
+     }

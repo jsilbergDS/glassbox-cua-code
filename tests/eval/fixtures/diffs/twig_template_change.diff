@@ -1,0 +1,12 @@
+diff --git a/resources/views/tickets/list.twig b/resources/views/tickets/list.twig
+--- a/resources/views/tickets/list.twig
++++ b/resources/views/tickets/list.twig
+@@ -5,7 +5,7 @@
+   {% for t in tickets %}
+   <tr>
+     <td>{{ t.headline }}</td>
+-    <td><button class="move" data-id="{{ t.id }}">Move</button></td>
++    <td><button class="move" data-id="{{ t.id }}" aria-label="Move ticket">Move</button></td>
+   </tr>
+   {% endfor %}
+ </table>

@@ -1,0 +1,12 @@
+diff --git a/resources/views/tickets/list.twig b/resources/views/tickets/list.twig
+--- a/resources/views/tickets/list.twig
++++ b/resources/views/tickets/list.twig
+@@ -3,7 +3,7 @@
+ {% block content %}
+ <table class="tickets">
+   {% for t in tickets %}
+-  <tr>
++    <tr>
+     <td>{{ t.headline }}</td>
+     <td><button class="move" data-id="{{ t.id }}">Move</button></td>
+   </tr>

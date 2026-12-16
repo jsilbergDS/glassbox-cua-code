@@ -1,0 +1,4 @@
+{"step": 0, "action": {"name": "click", "args": {"x": 100, "y": 200}}, "result": {"ok": true}}
+{"step": 1, "action": {"name": "click", "args": {"x": 100, "y": 200}}, "result": {"ok": true}}
+{"step": 2, "action": {"name": "shell", "args": {"cmd": "ls /src"}}, "result": {"exit_code": 0, "output": "..."}}
+{"step": 3, "action": {"name": "done", "args": {"message": "Done."}}, "result": {"ok": true}}

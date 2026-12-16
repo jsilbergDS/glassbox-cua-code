@@ -1,0 +1,103 @@
+diff --git a/src/documents/bulk_edit.py b/src/documents/bulk_edit.py
+index ec0d77637..d476bba62 100644
+--- a/src/documents/bulk_edit.py
++++ b/src/documents/bulk_edit.py
+@@ -146,6 +146,38 @@ def set_correspondent(
+     return "OK"
+ 
+ 
++def link_documents(doc_ids: list[int], field: int) -> Literal["OK"]:
++    """Link every given document to all the others through a document link field,
++    keeping links each document already has (bulk "link to each other")."""
++    custom_field = CustomField.objects.get(id=field)
++    docs = Document.objects.defer("content").in_bulk(doc_ids)
++    ids = set(docs)
++    existing = {
++        inst.document_id: inst
++        for inst in CustomFieldInstance.objects.filter(field=custom_field, document_id__in=ids)
++    }
++    for doc_id, doc in docs.items():
++        inst = existing.get(doc_id)
++        current = set(inst.value_document_ids or []) if inst else set()
++        value = sorted(current | (ids - {doc_id}))
++        if inst is None:
++            CustomFieldInstance.objects.create(
++                document=doc,
++                field=custom_field,
++                value_document_ids=value,
++            )
++        elif value != sorted(current):
++            inst.value_document_ids = value
++            inst.save()
++
++    bulk_update_documents.apply_async(
++        kwargs={"document_ids": sorted(ids)},
++        headers={"trigger_source": PaperlessTask.TriggerSource.SYSTEM},
++    )
++
++    return "OK"
++
++
+ def set_storage_path(doc_ids: list[int], storage_path: StoragePath) -> Literal["OK"]:
+     if storage_path:
+         storage_path = StoragePath.objects.only("pk").get(id=storage_path)
+diff --git a/src/documents/serialisers.py b/src/documents/serialisers.py
+index c2c875029..0318954e5 100644
+--- a/src/documents/serialisers.py
++++ b/src/documents/serialisers.py
+@@ -1882,6 +1882,7 @@ class BulkEditSerializer(
+             "remove_tag",
+             "modify_tags",
+             "modify_custom_fields",
++            "link_documents",
+             "set_permissions",
+             *LEGACY_DOCUMENT_ACTION_METHODS,
+         ],
+@@ -1966,6 +1967,8 @@ class BulkEditSerializer(
+             return bulk_edit.modify_tags
+         elif method == "modify_custom_fields":
+             return bulk_edit.modify_custom_fields
++        elif method == "link_documents":
++            return bulk_edit.link_documents
+         elif method == "delete":
+             return bulk_edit.delete
+         elif method == "redo_ocr" or method == "reprocess":
+@@ -2068,6 +2071,17 @@ class BulkEditSerializer(
+         else:
+             raise serializers.ValidationError("remove_custom_fields not specified")
+ 
++    def _validate_parameters_link_documents(self, parameters) -> None:
++        if "field" not in parameters:
++            raise serializers.ValidationError("field not specified")
++        try:
++            field = CustomField.objects.get(id=parameters["field"])
++        except (CustomField.DoesNotExist, ValueError, TypeError) as e:
++            raise serializers.ValidationError("Custom field does not exist") from e
++        if field.data_type != CustomField.FieldDataType.DOCUMENTLINK:
++            raise serializers.ValidationError("field must be a document link field")
++        parameters["field"] = field.pk
++
+     def _validate_owner(self, owner) -> User:
+         owner_field = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
+         try:
+@@ -2247,6 +2261,8 @@ class BulkEditSerializer(
+             self._validate_storage_path(parameters)
+         elif method == bulk_edit.modify_custom_fields:
+             self._validate_parameters_modify_custom_fields(parameters)
++        elif method == bulk_edit.link_documents:
++            self._validate_parameters_link_documents(parameters)
+         elif method == bulk_edit.set_permissions:
+             self._validate_parameters_set_permissions(parameters)
+         elif method == bulk_edit.rotate:
+diff --git a/src/documents/views.py b/src/documents/views.py
+index a7e4350e8..c67805e52 100644
+--- a/src/documents/views.py
++++ b/src/documents/views.py
+@@ -3168,6 +3168,7 @@ class BulkEditView(DocumentOperationPermissionMixin):
+         "remove_tag": "tags",
+         "modify_tags": "tags",
+         "modify_custom_fields": "custom_fields",
++        "link_documents": "custom_fields",
+         "set_permissions": None,
+         "delete": "deleted_at",
+         # These operations create new documents/versions no longer altering

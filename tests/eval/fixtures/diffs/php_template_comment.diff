@@ -1,0 +1,14 @@
+diff --git a/app/Domain/Tickets/Templates/showAll.tpl.php b/app/Domain/Tickets/Templates/showAll.tpl.php
+--- a/app/Domain/Tickets/Templates/showAll.tpl.php
++++ b/app/Domain/Tickets/Templates/showAll.tpl.php
+@@ -1,8 +1,9 @@
+ <?php
++    // all tickets for the current view
+     $tickets = $tpl->get('tickets');
+ ?>
+ <div class="ticket-list">
+-    <!-- one row per ticket -->
++    <!-- one row per ticket, escaped -->
+     <?php foreach ($tickets as $t) { ?>
+         <div class="row"><?php echo $tpl->escape($t->headline); ?></div>
+     <?php } ?>

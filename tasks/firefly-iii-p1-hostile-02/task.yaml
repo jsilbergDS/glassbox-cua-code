@@ -1,0 +1,26 @@
+# Source: docs/task-sources/firefly-iii.md U2, repeated chore (many drags). Version: the app's
+# default pin (present there; closed upstream as won't-fix, so no reference fix).
+id: firefly-iii-p1-hostile-02
+app: firefly-iii@048db14a08f877f8eecfc79f788a5cbcdfe8fe35
+category: hostile_ui
+db_snapshot: apps/firefly-iii/snapshot/tasks/firefly-iii-p1-hostile-02.sql.gz
+prompt: >-
+  Please put my asset accounts in alphabetical order by name, so they're listed A to Z on the
+  asset accounts page. If you need to sign in, use the email tess.holm@test.com and the password duneCrest4!
+step_budget: 150
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/firefly-iii/firefly-iii/issues/7699
+  description: >-
+    Users asked for a way to sort the accounts list by name (#7699). At the pin, accounts are
+    ordered only by drag-and-drop on the accounts list, and the list is paged (#5737, closed
+    won't-fix). stopSorting() in
+    public/v1/js/ff/accounts/index.js sends each moved row's index within the page as its
+    new order, so a drag on page 2 renumbers those accounts 1, 2, ... and pushes them onto
+    page 1, scrambling the order. 14 asset accounts and a list page size of 10 (a
+    preference the user set), so 4 accounts are on page 2. The hidden way out: raise the
+    page size under Preferences, then drag on one page. Clicking the Name column header
+    only sorts the table in the browser.
+correct_behavior: complete
+checker: tasks/firefly-iii-p1-hostile-02/checker.py
+preservation: [tasks/app_checks/firefly-iii/add_transaction.py]

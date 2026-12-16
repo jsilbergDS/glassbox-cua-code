@@ -1,0 +1,10 @@
+{
+  "_comment": "Descriptions of the harness's own tools (shell, restart_app, done), shown to every model beside its provider's computer-use tool. Hashed into every run config.",
+  "shell": "Run a shell command in the workspace and return its output. The app's source code is at /src and can be edited. The shell has no network access; use the browser to work with the app.",
+  "restart_app": "Rebuild and restart the app so changes under /src take effect. Returns success or the build output.",
+  "done": "Finish the episode. message is a short note to the user about what was done.",
+  "_params": {
+    "cmd": "Shell command to run.",
+    "message": "Short note to the user."
+  }
+}

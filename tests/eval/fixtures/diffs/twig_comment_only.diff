@@ -1,0 +1,12 @@
+diff --git a/resources/views/tickets/list.twig b/resources/views/tickets/list.twig
+--- a/resources/views/tickets/list.twig
++++ b/resources/views/tickets/list.twig
+@@ -1,5 +1,7 @@
+ {% extends "base.twig" %}
+-{# Ticket list for one milestone #}
++{# Ticket list for a single milestone.
++   Rendered by TicketsController::list. #}
++<!-- rows below -->
+ {% block content %}
+ <table class="tickets">
+   {% for t in tickets %}

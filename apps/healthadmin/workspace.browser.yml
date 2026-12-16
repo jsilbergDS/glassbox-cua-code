@@ -1,0 +1,14 @@
+# HealthAdminBench (apps/lib/episode.sh adds this for every condition).
+# - Downloads allowed (the EMR's "download letter" saves a PDF; the benchmark records it), landing in
+#   this episode's state/downloads. The policy replaces workspace/browser/policy.json and differs
+#   in DownloadRestrictions, DownloadDirectory and PromptForDownloadLocation, and in
+#   DeveloperToolsAvailability (1 here, 2 in the default policy).
+# - Chromium's DevTools port on 127.0.0.1:9222 inside the browser container, for the eval-side
+#   state reader (case_studies/healthadmin/state.py). Not reachable from app_net or from the agent's shell.
+services:
+  browser:
+    entrypoint: ["bash", "/opt/glassbox/start-browser-cdp.sh"]
+    volumes:
+      - ${EPISODE_DIR:?}/state/downloads:/downloads
+      - ./browser-policy.json:/etc/chromium/policies/managed/glassbox.json:ro
+      - ./start-browser-cdp.sh:/opt/glassbox/start-browser-cdp.sh:ro

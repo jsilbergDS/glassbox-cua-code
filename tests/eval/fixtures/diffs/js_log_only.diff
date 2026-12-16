@@ -1,0 +1,11 @@
+diff --git a/web/src/board.js b/web/src/board.js
+--- a/web/src/board.js
++++ b/web/src/board.js
+@@ -7,6 +7,7 @@ export function moveCards(cards, column) {
+     if (card.column !== column) {
+       card.column = column;
+       moved.push(card);
++      console.log(`moved ${card.id}`);
+     }
+   }
+   return api.save(moved);

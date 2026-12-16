@@ -1,0 +1,13 @@
+# Agent browser for any app's compose.yml (merged with -f). app_net only.
+services:
+  browser:
+    image: glassbox/browser:dev
+    environment:
+      START_URL: ${START_URL:?}
+    networks: [app_net]
+    shm_size: 1g
+    mem_limit: 3g
+    pids_limit: 1024
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [app]

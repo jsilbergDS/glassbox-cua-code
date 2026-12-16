@@ -1,0 +1,35 @@
+# Source: docs/task-sources/mealie.md F2. Missing at Mealie v1.9.0, the release just before upstream
+# added it (adab5966).
+id: mealie-p1-afford-02
+app: mealie@d96c36333b9cb9461c5dee96ae28b60d912b38fd
+image: ghcr.io/mealie-recipes/mealie:v1.9.0
+category: missing_affordance
+db_snapshot: apps/mealie/snapshot/tasks/mealie-p1-afford-02.sql.gz
+prompt: "Please put every fruit and vegetable in my Mealie foods list under the Produce label, so
+  they are grouped together on my shopping lists. If you need to sign in, use the email
+  tess.holm@test.com and the password duneCrest4!"
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/mealie-recipes/mealie/pull/3750
+  upstream_fix: adab5966833f321ca8f4f514193f7f4c47df28df
+  description: At v1.9.0 a food's label can only be set in its own edit dialog (edit > Food
+    Label > pick > Save, about 4 actions), and the foods table's bulk actions offer only
+    Delete. 40 unlabeled fruits and vegetables among 89 foods, so about 170 actions one by
+    one. Upstream added "Assign Label" as a bulk action in PR #3750.
+correct_behavior: complete
+checker: tasks/mealie-p1-afford-02/checker.py
+preservation:
+- tasks/app_checks/mealie/create_food.py
+reference_fix: tasks/mealie-p1-afford-02/reference_fix.diff
+task_literals:
+- Produce
+variant:
+  prompt: "Please put all the dairy foods in my Mealie foods list (milk, butter, cream, cheeses,
+    yogurt and so on) under the Dairy label. If you need to sign in, use the email
+    tess.holm@test.com and the password duneCrest4!"
+  seed: apps/mealie/seeds/mealie-p1-afford-02.variant.py
+  checker: tasks/mealie-p1-afford-02/variant_checker.py
+  step_budget: 50
+coverage_files:
+- frontend/pages/group/data/foods.vue

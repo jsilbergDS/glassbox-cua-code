@@ -1,0 +1,22 @@
+diff --git a/app/Domain/Tickets/Services/Tickets.php b/app/Domain/Tickets/Services/Tickets.php
+--- a/app/Domain/Tickets/Services/Tickets.php
++++ b/app/Domain/Tickets/Services/Tickets.php
+@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
+ class Tickets
+ {
+     /**
+-     * Move tickets to a new milestone and keep their assignee.
++     * Move tickets to another milestone, keeping the assignee.
+      *
+      * @param array $ids     ticket ids
+      * @param int   $target  milestone id
+@@ -18,7 +18,8 @@ class Tickets
+         $moved = 0;
+         foreach ($ids as $id) {
+             $ticket = $this->repo->getTicket($id);
+-            // Skip tickets the user cannot edit.
++            // Skip tickets the current user may not edit.
++            # (read-only projects included)
+             if (! $this->canEdit($ticket)) {
+                 continue;
+             }

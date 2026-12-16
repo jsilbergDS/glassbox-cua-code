@@ -1,0 +1,30 @@
+diff --git a/app/Domain/Goalcanvas/Templates/canvasDialog.blade.php b/app/Domain/Goalcanvas/Templates/canvasDialog.blade.php
+index 8c7d58bec..3fe5f0885 100644
+--- a/app/Domain/Goalcanvas/Templates/canvasDialog.blade.php
++++ b/app/Domain/Goalcanvas/Templates/canvasDialog.blade.php
+@@ -56,10 +56,12 @@
+                                 style="width:105px" />
+                         </div>
+                         <div class="col-md-3">
++                            @php $currentValueIsComputed = $canvasItem['setting'] == 'linkAndReport'; @endphp
+                             <label>{{ __('label.current_value') }}</label>
+                             <x-global::forms.text-input type="number" step="0.01" name="currentValue" id="currentValueField"
+                                 value="{{ $canvasItem['currentValue'] }}"
+-                                @if ($canvasItem['setting'] == 'linkAndReport') readonly data-tippy-content="Current value calculated from child goals" @endif
++                                :readonly="$currentValueIsComputed"
++                                :data-tippy-content="$currentValueIsComputed ? __('text.current_value_calculated_from_children') : null"
+                                 style="width:105px" />
+                         </div>
+                         <div class="col-md-3">
+diff --git a/app/Language/en-US.ini b/app/Language/en-US.ini
+index 7d92045ce..94c38388a 100644
+--- a/app/Language/en-US.ini
++++ b/app/Language/en-US.ini
+@@ -1015,6 +1015,7 @@ input.placeholders.goal.enter_title_for_board = "Name of the collection of goals
+ 
+ label.current_value = "Current Value"
+ label.goal_value = "Goal Value"
++text.current_value_calculated_from_children = "Current value calculated from child goals"
+ 
+ label.goal.title_edited = "Edit the your goal collection name"
+ 

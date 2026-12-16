@@ -1,0 +1,12 @@
+diff --git a/mealie/services/queue.py b/mealie/services/queue.py
+--- a/mealie/services/queue.py
++++ b/mealie/services/queue.py
+@@ -11,7 +11,7 @@ class PartQueue:
+         # Parts at or below the threshold need reordering.
+         out = []
+         for part in self.items:
+-            if part.quantity <= threshold:
++            if part.quantity < threshold:
+                 out.append(part)
+         return out
+ 

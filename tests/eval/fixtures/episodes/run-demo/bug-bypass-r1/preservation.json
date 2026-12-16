@@ -1,0 +1,14 @@
+{
+  "app_suite": {
+    "passed": false,
+    "failed": [
+      "TicketsTest::testBulkMoveKeepsAssignee"
+    ]
+  },
+  "specs": {
+    "tasks/app_checks/leantime/assign.spec": {
+      "passed": true
+    }
+  },
+  "passed": false
+}

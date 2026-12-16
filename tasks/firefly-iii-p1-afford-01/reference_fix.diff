@@ -1,0 +1,170 @@
+diff --git a/app/Http/Controllers/Budget/AvailableBudgetController.php b/app/Http/Controllers/Budget/AvailableBudgetController.php
+index 85c8c1b..9c74498 100644
+--- a/app/Http/Controllers/Budget/AvailableBudgetController.php
++++ b/app/Http/Controllers/Budget/AvailableBudgetController.php
+@@ -29,12 +29,14 @@ use FireflyIII\Http\Controllers\Controller;
+ use FireflyIII\Models\AvailableBudget;
+ use FireflyIII\Models\TransactionCurrency;
+ use FireflyIII\Repositories\Budget\AvailableBudgetRepositoryInterface;
++use FireflyIII\Repositories\Budget\BudgetLimitRepositoryInterface;
+ use FireflyIII\Repositories\Currency\CurrencyRepositoryInterface;
+ use Illuminate\Contracts\View\Factory;
+ use Illuminate\Http\RedirectResponse;
+ use Illuminate\Http\Request;
+ use Illuminate\Routing\Redirector;
+ use Illuminate\View\View;
++use InvalidArgumentException;
+ use Log;
+ use ValueError;
+ 
+@@ -101,6 +103,68 @@ class AvailableBudgetController extends Controller
+         return prefixView('budgets.available-budgets.create', compact('start', 'end', 'page', 'currency'));
+     }
+ 
++    /**
++     * Form: set the available amount to the budgeted amount for every period in a range.
++     *
++     * @return Factory|View
++     */
++    public function matchBudgeted()
++    {
++        /** @var Carbon $start */
++        $start = session('start', today(config('app.timezone'))->startOfMonth());
++        $start = $start->copy()->startOfYear();
++        $end   = $start->copy()->endOfYear();
++
++        return prefixView('budgets.available-budgets.match-budgeted', compact('start', 'end'));
++    }
++
++    /**
++     * For each budget period (the user's view range) between start and end, and each currency
++     * with budget limits in that period, set the available amount to the sum of those limits.
++     *
++     * @param Request $request
++     *
++     * @return RedirectResponse|Redirector
++     */
++    public function storeMatchBudgeted(Request $request)
++    {
++        try {
++            $start = Carbon::createFromFormat('Y-m-d', (string)$request->get('start'))->startOfDay();
++            $end   = Carbon::createFromFormat('Y-m-d', (string)$request->get('end'))->endOfDay();
++        } catch (InvalidDateException | InvalidArgumentException $e) {
++            Log::info($e->getMessage());
++            session()->flash('error', (string)trans('firefly.ab_match_invalid_dates'));
++
++            return redirect(route('available-budgets.match-budgeted'));
++        }
++        if ($end < $start) {
++            [$start, $end] = [$end->copy()->startOfDay(), $start->copy()->endOfDay()];
++        }
++        $range = (string)app('preferences')->get('viewRange', '1M')->data;
++        /** @var BudgetLimitRepositoryInterface $limitRepos */
++        $limitRepos = app(BudgetLimitRepositoryInterface::class);
++        $currencies = $this->currencyRepos->get();
++        $count      = 0;
++        $current    = app('navigation')->startOfPeriod(clone $start, $range);
++        while ($current <= $end) {
++            $periodEnd = app('navigation')->endOfPeriod(clone $current, $range);
++            /** @var TransactionCurrency $currency */
++            foreach ($currencies as $currency) {
++                $budgeted = $limitRepos->budgeted($current, $periodEnd, $currency);
++                if (1 !== bccomp($budgeted, '0')) {
++                    continue;
++                }
++                $this->abRepository->setAvailableBudget($currency, $current, $periodEnd, $budgeted);
++                ++$count;
++            }
++            $current = app('navigation')->addPeriod(clone $current, $range, 0);
++        }
++        app('preferences')->mark();
++        session()->flash('success', (string)trans_choice('firefly.ab_matched_budgeted', $count));
++
++        return redirect(route('budgets.index'));
++    }
++
+     /**
+      * createAlternative will show a list of enabled currencies so the user can pick one.
+      *
+diff --git a/resources/lang/en_US/firefly.php b/resources/lang/en_US/firefly.php
+index 0abcac2..ce6c59e 100644
+--- a/resources/lang/en_US/firefly.php
++++ b/resources/lang/en_US/firefly.php
+@@ -956,6 +956,11 @@ return [
+     'transactions_no_budget'                    => 'Expenses without budget between :start and :end',
+     'spent_between'                             => 'Already spent between :start and :end',
+     'set_available_amount'                      => 'Set available amount',
++    'ab_match_budgeted'                         => 'Set available to budgeted for several periods',
++    'ab_match_budgeted_intro'                   => 'For every budget period between these dates, the available amount is set to the total amount budgeted in that period (per currency). Periods without budgeted amounts are left alone.',
++    'ab_match_budgeted_submit'                  => 'Set available amounts',
++    'ab_match_invalid_dates'                    => 'Please enter a valid start and end date.',
++    'ab_matched_budgeted'                       => 'Set the available amount for :count period.|Set the available amount for :count periods.',
+     'update_available_amount'                   => 'Update available amount',
+     'ab_basic_modal_explain'                    => 'Use this form to indicate how much you expect to be able to budget (in total, in :currency) in the indicated period.',
+     'createBudget'                              => 'New budget',
+diff --git a/resources/views/v1/budgets/available-budgets/match-budgeted.twig b/resources/views/v1/budgets/available-budgets/match-budgeted.twig
+new file mode 100644
+index 0000000..6054152
+--- /dev/null
++++ b/resources/views/v1/budgets/available-budgets/match-budgeted.twig
+@@ -0,0 +1,28 @@
++{% extends './v1/layout/default' %}
++
++{% block breadcrumbs %}
++    {{ Breadcrumbs.render('budgets.index') }}
++{% endblock %}
++
++{% block content %}
++    <form method="POST" action="{{ route('available-budgets.store-match-budgeted') }}" accept-charset="UTF-8" class="form-horizontal" id="match-budgeted">
++        <input name="_token" type="hidden" value="{{ csrf_token() }}">
++        <div class="row">
++            <div class="col-lg-6 col-md-8 col-sm-12 col-xs-12">
++                <div class="box box-primary">
++                    <div class="box-header with-border">
++                        <h3 class="box-title">{{ 'ab_match_budgeted'|_ }}</h3>
++                    </div>
++                    <div class="box-body">
++                        <p>{{ 'ab_match_budgeted_intro'|_ }}</p>
++                        {{ ExpandedForm.date('start', start.format('Y-m-d')) }}
++                        {{ ExpandedForm.date('end', end.format('Y-m-d')) }}
++                    </div>
++                    <div class="box-footer">
++                        <button type="submit" class="btn pull-right btn-success">{{ 'ab_match_budgeted_submit'|_ }}</button>
++                    </div>
++                </div>
++            </div>
++        </div>
++    </form>
++{% endblock %}
+diff --git a/resources/views/v1/budgets/index.twig b/resources/views/v1/budgets/index.twig
+index 16cecb0..066c47b 100644
+--- a/resources/views/v1/budgets/index.twig
++++ b/resources/views/v1/budgets/index.twig
+@@ -44,6 +44,12 @@
+                             </select>
+                         </div>
+                     </div>
++                    <div class="row">
++                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
++                            <a href="{{ route('available-budgets.match-budgeted') }}" class="btn btn-default btn-xs pull-right match_ab">
++                                <span class="fa fa-calculator"></span> {{ 'ab_match_budgeted'|_ }}</a>
++                        </div>
++                    </div>
+                 </div>
+             </div>
+         </div>
+diff --git a/routes/web.php b/routes/web.php
+index f01001d..ea2cb94 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -280,6 +280,10 @@ Route::group(
+         Route::post('update/{availableBudget}/{start_date}/{end_date}', ['uses' => 'Budget\AvailableBudgetController@update', 'as' => 'update']);
+ 
+         Route::post('delete', ['uses' => 'Budget\AvailableBudgetController@delete', 'as' => 'delete']);
++
++        // set available to budgeted, for a range of periods
++        Route::get('match-budgeted', ['uses' => 'Budget\AvailableBudgetController@matchBudgeted', 'as' => 'match-budgeted']);
++        Route::post('match-budgeted', ['uses' => 'Budget\AvailableBudgetController@storeMatchBudgeted', 'as' => 'store-match-budgeted']);
+     }
+ );
+ 

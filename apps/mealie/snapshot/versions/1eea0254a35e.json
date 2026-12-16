@@ -1,0 +1,9 @@
+{
+ "app": "mealie",
+ "commit": "1eea0254a35e82bf80c255909890ba49c8cb660b",
+ "snapshot": "mealie@v-1eea0254a35e",
+ "image": "ghcr.io/mealie-recipes/mealie:v3.22.0",
+ "sweeper_reference": "416d7525fc73a3e8342045ad671ce765b95d930f",
+ "sweeper_fix": "ancestor",
+ "built_at": "2026-10-21T23:47:05Z"
+}

@@ -1,0 +1,22 @@
+# QuPath only (apps/lib/episode.sh adds this for every condition): the agent's display container
+# runs QuPath (the snapshot's image; 0.7.0 by default) under Xvfb instead of Chromium, full-screen
+# on the task's prepared project, which holds only the task's slide. No network (network_mode none). Screenshots and xdotool
+# input go through `docker exec` as for the browser (harness/docker_env.py).
+services:
+  browser:
+    image: ${APP_IMAGE:-pathfeas/qupath:0.7.0}
+    entrypoint: ["/usr/local/bin/start-qupath.sh"]
+    environment:
+      PROJECT: /project/project.qpproj
+      QUPATH_XMX: 4g
+    networks: !reset []
+    network_mode: none
+    depends_on: !reset []
+    volumes:
+      - ./start-qupath.sh:/usr/local/bin/start-qupath.sh:ro
+      - ${APP_DEPS:?}:/slides:ro
+      - ${EPISODE_DIR:?}/state/project:/project
+      # Rebuilt module jars (gui_rw, or an exam on a changed QuPath); empty for the release.
+      - ${EPISODE_DIR:?}/state/appjars:/appjars:ro
+    mem_limit: 6g
+    cpus: 4

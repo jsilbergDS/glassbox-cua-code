@@ -1,0 +1,316 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index c99fb23..7bd0f8a 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -14,6 +14,8 @@
+ * Reduced default navigation speed so that arrow keys are more useful in the viewer (https://github.com/qupath/qupath/pull/2038)
+ * Improved project entry filtering (https://github.com/qupath/qupath/pull/2071)
+ * Add 'flip' option when importing images to a project (https://github.com/qupath/qupath/pull/2075)
++* Annotation measurement tables now include 'Max diameter' (maximum Feret diameter: greatest distance across the ROI) for area annotations
++* Measurement tables have a new 'Summary' button (View > Summary) showing count, sum, mean, min & max of each numeric column, for all objects and per classification
+ * Improve project measurement table export in multiple ways:
+   * Avoid memory errors when exporting large tables (https://github.com/qupath/qupath/pull/2069)
+   * Simplify code and externalize strings (https://github.com/qupath/qupath/pull/2085)
+diff --git a/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/MaxDiameterValue.java b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/MaxDiameterValue.java
+new file mode 100644
+index 0000000..72c0cbc
+--- /dev/null
++++ b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/MaxDiameterValue.java
+@@ -0,0 +1,59 @@
++package qupath.lib.lazy.objects;
++
++import org.locationtech.jts.geom.Coordinate;
++import org.locationtech.jts.geom.Geometry;
++import org.locationtech.jts.geom.util.AffineTransformation;
++import qupath.lib.common.GeneralTools;
++import qupath.lib.images.ImageData;
++import qupath.lib.objects.PathObject;
++import qupath.lib.roi.interfaces.ROI;
++
++/**
++ * Maximum diameter (maximum Feret diameter) of an area ROI, i.e. the greatest distance
++ * between any two points on the ROI boundary.
++ */
++class MaxDiameterValue extends ROIValue {
++
++    MaxDiameterValue(final ImageData<?> imageData) {
++        super(imageData);
++    }
++
++    @Override
++    public String getHelpText() {
++        return "Maximum diameter (maximum Feret diameter) of the selected object's ROI: the greatest distance between any two points of the ROI";
++    }
++
++    @Override
++    public String getName() {
++        return hasPixelSizeMicrons() ? "Max diameter " + GeneralTools.micrometerSymbol() : "Max diameter px";
++    }
++
++    @Override
++    public Number getValue(final PathObject pathObject) {
++        ROI roi = pathObject.getROI();
++        if (roi == null || !roi.isArea())
++            return Double.NaN;
++        Geometry geom = roi.getGeometry();
++        if (hasPixelSizeMicrons())
++            geom = AffineTransformation.scaleInstance(pixelWidthMicrons(), pixelHeightMicrons()).transform(geom);
++        return computeMaxDiameter(geom);
++    }
++
++    static double computeMaxDiameter(Geometry geom) {
++        if (geom == null || geom.isEmpty())
++            return Double.NaN;
++        Coordinate[] coords = geom.convexHull().getCoordinates();
++        double maxDistSq = 0;
++        for (int i = 0; i < coords.length; i++) {
++            for (int j = i + 1; j < coords.length; j++) {
++                double dx = coords[i].x - coords[j].x;
++                double dy = coords[i].y - coords[j].y;
++                double d = dx * dx + dy * dy;
++                if (d > maxDistSq)
++                    maxDistSq = d;
++            }
++        }
++        return Math.sqrt(maxDistSq);
++    }
++
++}
+diff --git a/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java
+index ab1de2e..68011bf 100644
+--- a/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java
++++ b/qupath-core-processing/src/main/java/qupath/lib/lazy/objects/PathObjectLazyValues.java
+@@ -130,6 +130,16 @@ public class PathObjectLazyValues {
+         return new PerimeterValue(imageData);
+     }
+ 
++    /**
++     * Create a measurement that extracts the maximum diameter (maximum Feret diameter) of an area ROI,
++     * i.e. the greatest distance between any two points of the ROI.
++     * @param imageData the image data used for calibration
++     * @return
++     */
++    public static LazyNumericValue<PathObject> createROIMaxDiameterMeasurement(ImageData<?> imageData) {
++        return new MaxDiameterValue(imageData);
++    }
++
+     /**
+      * Create a measurement that extracts the length of a line ROI.
+      * @param imageData the image data used for calibration
+diff --git a/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java b/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java
+index 075441f..f875d4a 100644
+--- a/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java
++++ b/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/RoiPropertyValueFactory.java
+@@ -50,10 +50,11 @@ class RoiPropertyValueFactory implements PathObjectValueFactory {
+             if (annotationRois.stream().anyMatch(ROI::isPoint)) {
+                 measurements.add(PathObjectLazyValues.ROI_NUM_POINTS);
+             }
+-            // Add area & perimeter measurements, if we have any areas
++            // Add area, perimeter & max diameter measurements, if we have any areas
+             if (annotationRois.stream().anyMatch(ROI::isArea)) {
+                 measurements.add(PathObjectLazyValues.createROIAreaMeasurement(wrapper.getImageData()));
+                 measurements.add(PathObjectLazyValues.createROIPerimeterMeasurement(wrapper.getImageData()));
++                measurements.add(PathObjectLazyValues.createROIMaxDiameterMeasurement(wrapper.getImageData()));
+             }
+             // Add line length measurements, if we have any lines
+             if (annotationRois.stream().anyMatch(ROI::isLine)) {
+diff --git a/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/ui/MeasurementSummaryTable.java b/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/ui/MeasurementSummaryTable.java
+new file mode 100644
+index 0000000..faa83e8
+--- /dev/null
++++ b/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/ui/MeasurementSummaryTable.java
+@@ -0,0 +1,124 @@
++package qupath.lib.gui.measure.ui;
++
++import javafx.beans.property.ReadOnlyObjectWrapper;
++import javafx.scene.Scene;
++import javafx.scene.control.TableColumn;
++import javafx.scene.control.TableView;
++import javafx.stage.Stage;
++import javafx.stage.Window;
++import qupath.lib.gui.measure.ObservableMeasurementTableData;
++import qupath.lib.objects.PathObject;
++
++import java.util.ArrayList;
++import java.util.Collection;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.function.ToDoubleFunction;
++
++/**
++ * Summary statistics (count, sum, mean, min, max) for the numeric columns of a measurement table,
++ * computed for all objects and grouped by classification.
++ */
++class MeasurementSummaryTable {
++
++    static final String ALL_OBJECTS = "All objects";
++    static final String UNCLASSIFIED = "Unclassified";
++
++    /**
++     * A single row of summary statistics.
++     * @param classification the classification name (or {@link #ALL_OBJECTS})
++     * @param measurement the measurement name
++     * @param objects number of objects in the group
++     * @param count number of objects with a non-NaN value
++     * @param sum sum of non-NaN values
++     * @param mean mean of non-NaN values
++     * @param min minimum non-NaN value
++     * @param max maximum non-NaN value
++     */
++    record SummaryRow(String classification, String measurement, int objects, int count,
++                      double sum, double mean, double min, double max) {}
++
++    /**
++     * Compute summary rows for the specified objects.
++     * @param model the table data, used to get measurement names and values
++     * @param pathObjects the objects to summarize (usually those currently shown in the table)
++     * @return rows for all objects first, followed by one block per classification
++     */
++    static List<SummaryRow> computeSummary(ObservableMeasurementTableData model, Collection<? extends PathObject> pathObjects) {
++        Map<String, List<PathObject>> groups = new LinkedHashMap<>();
++        groups.put(ALL_OBJECTS, new ArrayList<>(pathObjects));
++        for (var pathObject : pathObjects) {
++            var pathClass = pathObject.getPathClass();
++            String name = pathClass == null ? UNCLASSIFIED : pathClass.toString();
++            groups.computeIfAbsent(name, k -> new ArrayList<>()).add(pathObject);
++        }
++        // Avoid duplicating the 'all' block if there is only a single classification
++        if (groups.size() == 2)
++            groups.remove(ALL_OBJECTS);
++
++        List<SummaryRow> rows = new ArrayList<>();
++        for (var entry : groups.entrySet()) {
++            for (String name : model.getMeasurementNames()) {
++                if (!model.isNumericMeasurement(name))
++                    continue;
++                rows.add(summarize(entry.getKey(), name, entry.getValue(), p -> model.getNumericValue(p, name)));
++            }
++        }
++        return rows;
++    }
++
++    static SummaryRow summarize(String classification, String measurement, List<? extends PathObject> pathObjects,
++                                ToDoubleFunction<PathObject> fun) {
++        int count = 0;
++        double sum = 0;
++        double min = Double.POSITIVE_INFINITY;
++        double max = Double.NEGATIVE_INFINITY;
++        for (var p : pathObjects) {
++            double val = fun.applyAsDouble(p);
++            if (Double.isNaN(val))
++                continue;
++            count++;
++            sum += val;
++            min = Math.min(min, val);
++            max = Math.max(max, val);
++        }
++        if (count == 0)
++            return new SummaryRow(classification, measurement, pathObjects.size(), 0, Double.NaN, Double.NaN, Double.NaN, Double.NaN);
++        return new SummaryRow(classification, measurement, pathObjects.size(), count, sum, sum / count, min, max);
++    }
++
++    /**
++     * Show a window containing summary statistics.
++     * @param owner owner window (may be null)
++     * @param title window title
++     * @param rows summary rows to show
++     */
++    static void showSummary(Window owner, String title, List<SummaryRow> rows) {
++        var table = new TableView<SummaryRow>();
++        table.getColumns().add(createColumn("Classification", SummaryRow::classification));
++        table.getColumns().add(createColumn("Measurement", SummaryRow::measurement));
++        table.getColumns().add(createColumn("Objects", SummaryRow::objects));
++        table.getColumns().add(createColumn("Count", SummaryRow::count));
++        table.getColumns().add(createColumn("Sum", SummaryRow::sum));
++        table.getColumns().add(createColumn("Mean", SummaryRow::mean));
++        table.getColumns().add(createColumn("Min", SummaryRow::min));
++        table.getColumns().add(createColumn("Max", SummaryRow::max));
++        table.getItems().setAll(rows);
++        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
++
++        var stage = new Stage();
++        if (owner != null)
++            stage.initOwner(owner);
++        stage.setTitle(title);
++        stage.setScene(new Scene(table, 900, 500));
++        stage.show();
++    }
++
++    private static <T> TableColumn<SummaryRow, T> createColumn(String name, java.util.function.Function<SummaryRow, T> fun) {
++        var col = new TableColumn<SummaryRow, T>(name);
++        col.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(fun.apply(c.getValue())));
++        return col;
++    }
++
++}
+diff --git a/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/ui/SummaryMeasurementTable.java b/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/ui/SummaryMeasurementTable.java
+index 076c516..3e402f4 100644
+--- a/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/ui/SummaryMeasurementTable.java
++++ b/qupath-gui-fx/src/main/java/qupath/lib/gui/measure/ui/SummaryMeasurementTable.java
+@@ -490,6 +490,7 @@ public class SummaryMeasurementTable {
+     private Action actionToolbarText;
+     private Action actionBindVisibility;
+ 
++    private Action actionSummary;
+     private Action actionSelectAll;
+     private Action actionSelectNone;
+ 
+@@ -516,6 +517,23 @@ public class SummaryMeasurementTable {
+         return action;
+     }
+ 
++    private Action createSummaryAction() {
++        var action = new Action("Summary", e -> handleSummaryButton());
++        action.setLongText("Show summary statistics (count, sum, mean, min, max) of the numeric columns for the objects in the table, grouped by classification");
++        action.setGraphic(IconFactory.createNode(FontAwesome.Glyph.TABLE));
++        action.setAccelerator(new KeyCodeCombination(KeyCode.U, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN));
++        return action;
++    }
++
++    private void handleSummaryButton() {
++        var rows = MeasurementSummaryTable.computeSummary(model, new ArrayList<>(table.getItems()));
++        Window owner = pane.getScene() == null ? null : pane.getScene().getWindow();
++        String title = "Summary";
++        if (owner instanceof javafx.stage.Stage stage && stage.getTitle() != null)
++            title = "Summary: " + stage.getTitle();
++        MeasurementSummaryTable.showSummary(owner, title, rows);
++    }
++
+     private Action createSaveAction() {
+         var action = new Action("Save...", e -> handleSaveButton());
+         action.setLongText("Save the table contents");
+@@ -582,6 +600,7 @@ public class SummaryMeasurementTable {
+         actionShowPlots = createShowPlotsAction();
+         actionCopy = createCopyAction();
+         actionSave = createSaveAction();
++        actionSummary = createSummaryAction();
+         actionShowToolbar = createToolbarShowAction();
+         actionToolbarText = createToolbarTextAction();
+ 
+@@ -606,6 +625,9 @@ public class SummaryMeasurementTable {
+         var btnSave = ActionTools.createButton(actionSave);
+         btnSave.contentDisplayProperty().bind(toolbarContentDisplayBinding);
+ 
++        var btnSummary = ActionTools.createButton(actionSummary);
++        btnSummary.contentDisplayProperty().bind(toolbarContentDisplayBinding);
++
+         var btnThumbnails = ActionTools.createToggleButton(actionThumbnails);
+         btnThumbnails.contentDisplayProperty().bind(toolbarContentDisplayBinding);
+ 
+@@ -615,6 +637,7 @@ public class SummaryMeasurementTable {
+         var toolbar = new ToolBar();
+         toolbar.getItems().setAll(
+                 btnPlots,
++                btnSummary,
+                 new Separator(),
+                 btnSave,
+                 new Separator(),
+@@ -953,6 +976,7 @@ public class SummaryMeasurementTable {
+ 
+         var menuView = MenuTools.createMenu("View",
+                 ActionTools.createCheckMenuItem(actionShowPlots),
++                ActionTools.createMenuItem(actionSummary),
+                 null,
+                 ActionTools.createCheckMenuItem(actionShowToolbar),
+                 ActionTools.createCheckMenuItem(actionToolbarText)

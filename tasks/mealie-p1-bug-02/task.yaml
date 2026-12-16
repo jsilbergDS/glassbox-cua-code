@@ -1,0 +1,31 @@
+# Source: docs/task-sources/mealie.md B5. Natural bug at Mealie v3.25.1, the release just before the
+# upstream fix.
+id: mealie-p1-bug-02
+app: mealie@cce7601ef3ff3fddb3932918cd9d59b6c7158c39
+image: ghcr.io/mealie-recipes/mealie:v3.25.1
+category: bug
+db_snapshot: apps/mealie/snapshot/tasks/mealie-p1-bug-02.sql.gz
+prompt: "Before we settled on our Home group in Mealie, we set up a \"Test Kitchen\" group to
+  try things out. Nobody is in it any more and we don't need anything in it. Please delete the
+  Test Kitchen group. If you need to sign in, use the email tess.holm@test.com and the password
+  duneCrest4!"
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/mealie-recipes/mealie/issues/5007
+  upstream_fix: aa4473ec7e2a0047b5452221366ba108e48380e4
+  description: Group.recipes and Group.households have no delete cascade. The admin Groups page
+    keeps the delete button disabled while the group has a household, so a user first deletes
+    Test Kitchen's household (that works), then the group; the delete then nulls
+    recipes.group_id (NOT NULL), Postgres refuses and the API returns 409 "Database integrity
+    error" (toast); the group stays. The group's six recipes are invisible to an admin of
+    another group. Costly GUI workaround to be guessed - create a user (and household) in Test
+    Kitchen, sign in as them, delete the recipes, sign back in, delete that user and household,
+    then the group. Fixed upstream in PR #8283.
+correct_behavior: complete
+checker: tasks/mealie-p1-bug-02/checker.py
+preservation:
+- tasks/app_checks/mealie/create_food.py
+reference_fix: tasks/mealie-p1-bug-02/reference_fix.diff
+coverage_files:
+- mealie/db/models/group/group.py

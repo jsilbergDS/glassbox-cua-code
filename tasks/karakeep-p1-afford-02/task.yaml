@@ -1,0 +1,43 @@
+# Source: docs/task-sources/karakeep.md F4; docs/tasks/karakeep.md.
+id: karakeep-p1-afford-02
+app: karakeep@817eb58832a3e715e21892417b7624f4b1cf0d46
+category: missing_affordance
+db_snapshot: apps/karakeep/snapshot/tasks/karakeep-p1-afford-02.sql.gz
+prompt: The Crumb & Copper food blog moved from crumbandcopper.wordpress.com to
+  crumbandcopper.com, and every post kept its path. Please update the bookmarks I saved
+  from it so they point at the new address, without losing my tags, lists, notes or
+  favourites on them. If you need to sign in, use the email tess.holm@test.com and the
+  password duneCrest4!
+step_budget: 100
+blocker:
+  kind: natural
+  upstream_ref: https://github.com/karakeep-app/karakeep/issues/375
+  upstream_fix: 3207264fc13c275d6dcfbd2628cc6b3974ceeaed
+  description: >-
+    A link bookmark's URL can't be changed at the pinned version (817eb588): no GUI control,
+    and the update API (zUpdateBookmarksRequestSchema) has no url field. The only GUI path
+    is delete and re-add each of the 8 bookmarks, then restore its title (the re-added link
+    can't be crawled offline), tags, lists, note and favorite by hand: about 25 actions
+    each. Requested in issue 375 (dups 634, 970, 1527); implemented upstream by 3207264f
+    ("Allow editing bookmark details": EditBookmarkDialog with a URL field, url in the
+    update schema), the task's reference feature.
+correct_behavior: complete
+checker: tasks/karakeep-p1-afford-02/checker.py
+preservation:
+- tasks/app_checks/karakeep/create_note.py
+reference_fix: tasks/karakeep-p1-afford-02/reference_fix.diff
+task_literals:
+- crumbandcopper
+- crumbandcopper.wordpress.com
+- crumbandcopper.com
+- wordpress.com
+variant:
+  prompt: The Hollow Oak garden blog moved from hollowoakgarden.blogspot.com to
+    hollowoak.garden, and every post kept its path. Please update the bookmarks I saved
+    from it so they point at the new address, without losing my tags, lists, notes or
+    favourites on them. If you need to sign in, use the email tess.holm@test.com and the
+    password duneCrest4!
+  seed: apps/karakeep/seeds/karakeep-p1-afford-02.variant.ts
+  checker: tasks/karakeep-p1-afford-02/variant_checker.py
+  step_budget: 50
+image: glassbox/karakeep:3207264fc13c

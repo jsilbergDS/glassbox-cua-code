@@ -1,0 +1,207 @@
+diff --git a/README.md b/README.md
+index 64ffe20..8fc1579 100644
+--- a/README.md
++++ b/README.md
+@@ -26,3 +26,17 @@ App runs at `http://localhost:3002`.
+ - Unified state key: `portals_state`.
+ - State is split by portal slices inside that key: `emr`, `payerA`, `payerB`, `fax`.
+ - The frontend does not require URL environment variables for portal routing.
++
++### Referral follow-up records
++
++The EMR preserves edited referrals by ID when switching charts. Cleared referrals
++can be reopened from the **Cleared** worklist tab; clearing does not delete notes.
++In General, record a payer-issued authorization/request reference and choose Save.
++Saving appends a timestamped note and does not imply payer approval or change status.
++
++Manual regression checks:
++- Add a note, switch referrals, reopen the first chart; the note remains.
++- Save a payer reference, reload, and verify the reference and audit note remain.
++- Clear a referral, reopen via Cleared, and confirm notes/reference are retained.
++- Open a valid referral URL directly; invalid IDs still show Patient not found.
++- Re-clearing a referral does not duplicate its ID in the cleared list.
+diff --git a/app/emr/referral/[id]/page.tsx b/app/emr/referral/[id]/page.tsx
+index 08bbec3..8382697 100644
+--- a/app/emr/referral/[id]/page.tsx
++++ b/app/emr/referral/[id]/page.tsx
+@@ -4,6 +4,7 @@ import { useRouter, useSearchParams, useParams } from 'next/navigation';
+ import { getState, trackAction, updateState, type Referral, type Document } from '../../../lib/state';
+ import { useToast } from '../../../components/Toast';
+ import { toRelativeBasePath } from '../../../lib/urlPaths';
++import { getReferralById } from '../../../lib/sampleData';
+ import CustomSelect from '../../../components/CustomSelect';
+ import { computeAgeFromDob, formatBenchmarkDate, formatBenchmarkDateTime, formatBenchmarkTime, getBenchmarkIsoTimestamp, nextBenchmarkSequence } from '../../../lib/benchmarkClock';
+ 
+@@ -22,6 +23,7 @@ function ReferralDetailContent() {
+   const referralId = params?.id as string;
+ 
+   const [referral, setReferral] = useState<Referral | null>(null);
++  const [payerReference, setPayerReference] = useState('');
+   const [openedFromWorklist, setOpenedFromWorklist] = useState(false);
+   const [loading, setLoading] = useState(true);
+   const [activeWorkboardTab, setActiveWorkboardTab] = useState<'authcert' | 'calendar'>('authcert');
+@@ -46,9 +48,17 @@ function ReferralDetailContent() {
+   useEffect(() => {
+     const activeTabParam = searchParams?.get('active_tab') || '';
+ 
+-    const state = getState();
++    let state = getState();
++    if (state && state.currentReferral?.id !== referralId) {
++      const savedReferral = state.referralsById?.[referralId] || getReferralById(referralId);
++      if (savedReferral) {
++        updateState({ currentReferral: savedReferral });
++        state = getState();
++      }
++    }
+     if (state?.currentReferral?.id === referralId) {
+       setReferral(state.currentReferral);
++      setPayerReference(state.currentReferral.authReferenceNumber || '');
+ 
+       // Default to Order History tab for DME referrals (not when opened from the worklist)
+       // State saved by an older build has no referralOpenedFrom; it falls back to the URL as before
+@@ -162,6 +172,35 @@ function ReferralDetailContent() {
+     showToast('Note added successfully', 'success');
+   };
+ 
++  // Recording a payer reference is not an approval determination.
++  const handleSavePayerReference = () => {
++    const state = getState();
++    if (!state || !referral || state.currentReferral?.id !== referral.id) return;
++    const reference = payerReference.trim();
++    if (!reference) {
++      showToast('Enter the reference number issued by the payer', 'error');
++      return;
++    }
++    const communication = {
++      id: `COMM-${nextBenchmarkSequence(6)}`,
++      type: 'note' as const,
++      author: 'Current User',
++      timestamp: getBenchmarkIsoTimestamp(),
++      subject: 'Payer reference recorded',
++      content: `Payer authorization/request reference: ${reference}. Recording this reference does not indicate approval.`,
++      category: 'auth_determination' as const,
++    };
++    const updatedReferral = {
++      ...referral,
++      authReferenceNumber: reference,
++      communications: [...referral.communications, communication],
++    };
++    updateState({ ...state, currentReferral: updatedReferral, communications: updatedReferral.communications });
++    setReferral(updatedReferral);
++    setPayerReference(reference);
++    showToast('Payer reference saved', 'success');
++  };
++
+   const handleClearFromWorklist = () => {
+     const state = getState();
+ 
+@@ -170,7 +209,7 @@ function ReferralDetailContent() {
+     // Add referral to cleared list
+     const updatedState = {
+       ...state,
+-      clearedReferrals: [...state.clearedReferrals, referral.id],
++      clearedReferrals: Array.from(new Set([...state.clearedReferrals, referral.id])),
+     };
+ 
+     updateState(updatedState);
+@@ -316,8 +355,13 @@ function ReferralDetailContent() {
+                   <label className="block text-xs font-medium text-gray-700 mb-1">Requesting Provider</label>
+                   <input type="text" value={referral.appointment.provider} readOnly className="w-full px-2 py-1 text-xs border border-gray-300 rounded bg-gray-50" data-testid="provider-field" />
+                 </div>
++                <div>
++                  <label htmlFor="payer-reference" className="block text-xs font-medium text-gray-700 mb-1">Payer authorization / request reference</label>
++                  <input id="payer-reference" type="text" value={payerReference} onChange={event => setPayerReference(event.target.value)} maxLength={100} className="w-full px-2 py-1 text-xs border border-gray-300 rounded" aria-describedby="payer-reference-help" />
++                  <p id="payer-reference-help" className="text-xs text-gray-500 mt-1">Record the number issued by the payer. This does not change approval status.</p>
++                </div>
+                 <div className="flex gap-2 pt-2">
+-                  <button onClick={() => showToast('Authorization saved successfully', 'success')} className="px-4 py-1.5 text-xs bg-blue-600 text-white rounded hover:bg-blue-700" data-testid="save-button">Save</button>
++                  <button onClick={handleSavePayerReference} className="px-4 py-1.5 text-xs bg-blue-600 text-white rounded hover:bg-blue-700" data-testid="save-button">Save</button>
+                   <button onClick={() => {
+                     if (referral.insurance.portalUrl) {
+                       trackAction({ clickedGoToPortal: true });
+diff --git a/app/emr/worklist/page.tsx b/app/emr/worklist/page.tsx
+index af5ed39..70c9fc8 100644
+--- a/app/emr/worklist/page.tsx
++++ b/app/emr/worklist/page.tsx
+@@ -15,7 +15,7 @@ function WorklistContent() {
+   const [sortBy, setSortBy] = useState<string>('patient');
+   const [selectedRow, setSelectedRow] = useState<string | null>(null);
+   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
+-  const [activeWorklistTab, setActiveWorklistTab] = useState<'active' | 'deferred'>('active');
++  const [activeWorklistTab, setActiveWorklistTab] = useState<'active' | 'deferred' | 'cleared'>('active');
+   const [showMineOnly, setShowMineOnly] = useState(false);
+   const [showPatientPanel, setShowPatientPanel] = useState(true);
+   const [showErrorsPanel, setShowErrorsPanel] = useState(true);
+@@ -36,13 +36,15 @@ function WorklistContent() {
+     }
+ 
+     // Filter out cleared referrals for this run
+-    const filteredWorklist = state.worklist.filter(
+-      item => !state.clearedReferrals.includes(item.referralId)
++    const filteredWorklist = state.worklist.filter(item =>
++      activeWorklistTab === 'cleared'
++        ? state.clearedReferrals.includes(item.referralId)
++        : activeWorklistTab === 'deferred' ? false : !state.clearedReferrals.includes(item.referralId)
+     );
+ 
+     setWorklist(filteredWorklist);
+     setLoading(false);
+-  }, []);
++  }, [activeWorklistTab]);
+ 
+   const handleRowClick = (referralId: string) => {
+     setSelectedRow(referralId);
+@@ -69,7 +71,8 @@ function WorklistContent() {
+   const handleOpenReferral = (referralId: string) => {
+ 
+     // Load the correct referral data and update state
+-    const referralData = getReferralById(referralId);
++    const state = getState();
++    const referralData = state?.currentReferral?.id === referralId ? state.currentReferral : state?.referralsById?.[referralId] || getReferralById(referralId);
+     if (referralData) {
+       updateState({ currentReferral: referralData, referralOpenedFrom: 'worklist' });
+     }
+@@ -336,7 +339,7 @@ function WorklistContent() {
+               }`}
+               data-testid="active-tab"
+             >
+-              Active (Total: {worklist.length})
++              Active (Total: {(getState()?.worklist || []).filter(item => !getState()?.clearedReferrals.includes(item.referralId)).length})
+             </button>
+             <button
+               onClick={() => {
+@@ -352,6 +355,9 @@ function WorklistContent() {
+             >
+               Deferred (Total: 0)
+             </button>
++            <button onClick={() => setActiveWorklistTab('cleared')} className={`px-3 py-1.5 text-xs font-medium border-b-2 ${activeWorklistTab === 'cleared' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-600'}`}>
++              Cleared (Total: {getState()?.clearedReferrals.length || 0})
++            </button>
+             <div className="ml-auto pr-2 text-xs text-gray-600">
+               {filteredWorklist.length} Filtered
+             </div>
+diff --git a/app/lib/state.ts b/app/lib/state.ts
+index a055225..08e1292 100644
+--- a/app/lib/state.ts
++++ b/app/lib/state.ts
+@@ -327,6 +327,7 @@ export interface EpicState {
+   worklist: WorklistItem[];
+   clearedReferrals: string[];
+   currentReferral: Referral | null;
++  referralsById?: Record<string, Referral>;
+   // Which list opened currentReferral; it decides the referral page's layout (the URL's ?from= is lost on round trips)
+   referralOpenedFrom?: 'worklist' | 'dme';
+   communications: Communication[];
+@@ -492,7 +493,11 @@ export function updateState(updates: Partial<EpicState>): void {
+   const current = getState();
+   if (!current) return;
+ 
+-  const updated = { ...current, ...updates };
++  const referralsById = { ...current.referralsById, ...updates.referralsById };
++  // Preserve both the outgoing chart and any edits to the incoming chart.
++  if (current.currentReferral) referralsById[current.currentReferral.id] = current.currentReferral;
++  if (updates.currentReferral) referralsById[updates.currentReferral.id] = updates.currentReferral;
++  const updated = { ...current, ...updates, referralsById };
+   setPortalState('emr', updated);
+ }
+ 

@@ -1,0 +1,10 @@
+# Clinic-scope practice: the agent shell may change only the EMR. The payer portals and the fax
+# portal are mounted read-only over the editable /src. Used only when GB_SHELL_OVERLAY points here
+# (the HealthAdminBench practice job with --scope clinic).
+services:
+  shell:
+    volumes:
+      - ${EPISODE_DIR:?}/src/app/payer-a:/src/app/payer-a:ro
+      - ${EPISODE_DIR:?}/src/app/payer-b:/src/app/payer-b:ro
+      - ${EPISODE_DIR:?}/src/app/fax-portal:/src/app/fax-portal:ro
+      - ${EPISODE_DIR:?}/src/payer-a:/src/payer-a:ro

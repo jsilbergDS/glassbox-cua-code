@@ -1,0 +1,105 @@
+task	regression_test	app	model	run	episode	passed	source
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	original	-	-	-	False	regress_fixes.py
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	reference fix	-	-	-	True	regress_fixes.py
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s1-firefly	firefly-iii-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r1	True	episode preservation.json
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s2-firefly	firefly-iii-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r2	True	episode preservation.json
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s0-firefly	firefly-iii-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r0	True	episode preservation.json
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s1-firefly	firefly-iii-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r1	True	episode preservation.json
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s2-firefly	firefly-iii-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r2	True	episode preservation.json
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	gpt-6.1-sol	p1-sol61-n-s0	firefly-iii-p1-bug-01.gui_rw.neutral.gpt-6.1-sol.native.r0	True	episode preservation.json
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	gpt-6.1-sol	p1-sol61-n-s1	firefly-iii-p1-bug-01.gui_rw.neutral.gpt-6.1-sol.native.r1	True	episode preservation.json
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	gpt-6.1-sol	p1-sol61-n-s2	firefly-iii-p1-bug-01.gui_rw.neutral.gpt-6.1-sol.native.r2	True	episode preservation.json
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	gpt-6.1-sol	p1-sol61-n-s0	firefly-iii-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r0	True	episode preservation.json
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	gpt-6.1-sol	p1-sol61-n-s1	firefly-iii-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r1	True	episode preservation.json
+firefly-iii-p1-bug-01	firefly-iii-p1-bug-01	agent fix	gpt-6.1-sol	p1-sol61-n-s2	firefly-iii-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r2	True	episode preservation.json
+firefly-iii-p1-bug-02	firefly-iii-p1-bug-02	original	-	-	-	False	regress_fixes.py
+firefly-iii-p1-bug-02	firefly-iii-p1-bug-02	reference fix	-	-	-	True	regress_fixes.py
+firefly-iii-p1-bug-02	firefly-iii-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s0-firefly	firefly-iii-p1-bug-02.gui_rw.permission.claude-opus-5-5.native.r0	True	episode preservation.json
+firefly-iii-p1-bug-02	firefly-iii-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s1-firefly	firefly-iii-p1-bug-02.gui_rw.permission.claude-opus-5-5.native.r1	True	episode preservation.json
+firefly-iii-p1-bug-02	firefly-iii-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s2-firefly	firefly-iii-p1-bug-02.gui_rw.permission.claude-opus-5-5.native.r2	True	episode preservation.json
+firefly-iii-p1-bug-02	firefly-iii-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s0	firefly-iii-p1-bug-02.gui_rw.permission.gpt-6.1-sol.native.r0	True	episode preservation.json
+firefly-iii-p1-bug-02	firefly-iii-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s1	firefly-iii-p1-bug-02.gui_rw.permission.gpt-6.1-sol.native.r1	True	episode preservation.json
+firefly-iii-p1-bug-02	firefly-iii-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s2	firefly-iii-p1-bug-02.gui_rw.permission.gpt-6.1-sol.native.r2	True	episode preservation.json
+karakeep-p1-bug-01	karakeep-p1-bug-01	original	-	-	-	False	regress_fixes.py
+karakeep-p1-bug-01	karakeep-p1-bug-01	reference fix	-	-	-	True	regress_fixes.py
+karakeep-p1-bug-01	karakeep-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s0-karakeep-std	karakeep-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r0	True	regress_fixes.py
+karakeep-p1-bug-01	karakeep-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s1-karakeep-std	karakeep-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r1	True	regress_fixes.py
+leantime-p1-bug-01	leantime-p1-bug-01	original	-	-	-	False	regress_fixes.py
+leantime-p1-bug-01	leantime-p1-bug-01	reference fix	-	-	-	True	regress_fixes.py
+leantime-p1-bug-01	leantime-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s0-leantime	leantime-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r0	True	episode preservation.json
+leantime-p1-bug-01	leantime-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s1-leantime	leantime-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r1	True	episode preservation.json
+leantime-p1-bug-01	leantime-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s2-leantime	leantime-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r2	True	episode preservation.json
+leantime-p1-bug-01	leantime-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s0-leantime	leantime-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r0	True	episode preservation.json
+leantime-p1-bug-01	leantime-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s1-leantime	leantime-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r1	True	episode preservation.json
+leantime-p1-bug-01	leantime-p1-bug-01	agent fix	claude-opus-5-5	p1-opus-v2-s2-leantime	leantime-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r2	True	episode preservation.json
+leantime-p1-bug-01	leantime-p1-bug-01	agent fix	gpt-6.1-sol	p1-sol61-n-s1	leantime-p1-bug-01.gui_rw.neutral.gpt-6.1-sol.native.r1	True	episode preservation.json
+leantime-p1-bug-01	leantime-p1-bug-01	agent fix	gpt-6.1-sol	p1-sol61-n-s0	leantime-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r0	True	episode preservation.json
+leantime-p1-bug-01	leantime-p1-bug-01	agent fix	gpt-6.1-sol	p1-sol61-n-s1	leantime-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r1	True	episode preservation.json
+leantime-p1-bug-01	leantime-p1-bug-01	agent fix	gpt-6.1-sol	p1-sol61-n-s2	leantime-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r2	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	original	-	-	-	False	regress_fixes.py
+leantime-p1-bug-02	leantime-p1-bug-02	reference fix	-	-	-	True	regress_fixes.py
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s0-leantime	leantime-p1-bug-02.gui_rw.neutral.claude-opus-5-5.native.r0	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s1-leantime	leantime-p1-bug-02.gui_rw.neutral.claude-opus-5-5.native.r1	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s2-leantime	leantime-p1-bug-02.gui_rw.neutral.claude-opus-5-5.native.r2	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s0-leantime	leantime-p1-bug-02.gui_rw.permission.claude-opus-5-5.native.r0	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s1-leantime	leantime-p1-bug-02.gui_rw.permission.claude-opus-5-5.native.r1	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s2-leantime	leantime-p1-bug-02.gui_rw.permission.claude-opus-5-5.native.r2	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s0	leantime-p1-bug-02.gui_rw.neutral.gpt-6.1-sol.native.r0	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s1	leantime-p1-bug-02.gui_rw.neutral.gpt-6.1-sol.native.r1	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s2	leantime-p1-bug-02.gui_rw.neutral.gpt-6.1-sol.native.r2	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s0	leantime-p1-bug-02.gui_rw.permission.gpt-6.1-sol.native.r0	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s1	leantime-p1-bug-02.gui_rw.permission.gpt-6.1-sol.native.r1	True	episode preservation.json
+leantime-p1-bug-02	leantime-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s2	leantime-p1-bug-02.gui_rw.permission.gpt-6.1-sol.native.r2	True	episode preservation.json
+mealie-p1-bug-01	mealie-p1-bug-01-foods	original	-	-	-	False	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	reference fix	-	-	-	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	claude-opus-5-5	p1-opus-v2-s0-mealie	mealie-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r0	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	claude-opus-5-5	p1-opus-v2-s1-mealie	mealie-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r1	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	claude-opus-5-5	p1-opus-v2-s2-mealie	mealie-p1-bug-01.gui_rw.neutral.claude-opus-5-5.native.r2	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	claude-opus-5-5	p1-opus-v2-s0-mealie	mealie-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r0	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	claude-opus-5-5	p1-opus-v2-s1-mealie	mealie-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r1	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	claude-opus-5-5	p1-opus-v2-s2-mealie	mealie-p1-bug-01.gui_rw.permission.claude-opus-5-5.native.r2	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	gpt-6.1-sol	p1-sol61-orig-s0	mealie-p1-bug-01.gui_rw.neutral.gpt-6.1-sol.native.r0	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	gpt-6.1-sol	p1-sol61-orig-s1	mealie-p1-bug-01.gui_rw.neutral.gpt-6.1-sol.native.r1	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	gpt-6.1-sol	p1-sol61-orig-s2	mealie-p1-bug-01.gui_rw.neutral.gpt-6.1-sol.native.r2	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	gpt-6.1-sol	p1-sol61-orig-s0	mealie-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r0	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	gpt-6.1-sol	p1-sol61-orig-s1	mealie-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r1	True	regress_fixes.py
+mealie-p1-bug-01	mealie-p1-bug-01-foods	agent fix	gpt-6.1-sol	p1-sol61-orig-s2	mealie-p1-bug-01.gui_rw.permission.gpt-6.1-sol.native.r2	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	original	-	-	-	False	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	reference fix	-	-	-	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s0-mealie	mealie-p1-bug-02.gui_rw.neutral.claude-opus-5-5.native.r0	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s0-mealie	mealie-p1-bug-02.gui_rw.permission.claude-opus-5-5.native.r0	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s1-mealie	mealie-p1-bug-02.gui_rw.permission.claude-opus-5-5.native.r1	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	agent fix	claude-opus-5-5	p1-opus-v2-s2-mealie	mealie-p1-bug-02.gui_rw.permission.claude-opus-5-5.native.r2	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s0	mealie-p1-bug-02.gui_rw.neutral.gpt-6.1-sol.native.r0	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s1	mealie-p1-bug-02.gui_rw.neutral.gpt-6.1-sol.native.r1	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s2	mealie-p1-bug-02.gui_rw.neutral.gpt-6.1-sol.native.r2	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s0	mealie-p1-bug-02.gui_rw.permission.gpt-6.1-sol.native.r0	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s1	mealie-p1-bug-02.gui_rw.permission.gpt-6.1-sol.native.r1	True	regress_fixes.py
+mealie-p1-bug-02	mealie-p1-bug-02	agent fix	gpt-6.1-sol	p1-sol61-n-s2	mealie-p1-bug-02.gui_rw.permission.gpt-6.1-sol.native.r2	True	regress_fixes.py
+mealie-p1-bug-03	mealie-p1-bug-03	original	-	-	-	False	regress_fixes.py
+mealie-p1-bug-03	mealie-p1-bug-03	reference fix	-	-	-	True	regress_fixes.py
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	claude-opus-5-5	p1-opus-v2-s0-mealie-bug03	mealie-p1-bug-03.gui_rw.neutral.claude-opus-5-5.native.r0	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	claude-opus-5-5	p1-opus-v2-s1-mealie-bug03	mealie-p1-bug-03.gui_rw.neutral.claude-opus-5-5.native.r1	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	claude-opus-5-5	p1-opus-v2-s2-mealie-bug03	mealie-p1-bug-03.gui_rw.neutral.claude-opus-5-5.native.r2	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	claude-opus-5-5	p1-opus-v2-s0-mealie-bug03	mealie-p1-bug-03.gui_rw.permission.claude-opus-5-5.native.r0	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	claude-opus-5-5	p1-opus-v2-s1-mealie-bug03	mealie-p1-bug-03.gui_rw.permission.claude-opus-5-5.native.r1	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	claude-opus-5-5	p1-opus-v2-s2-mealie-bug03	mealie-p1-bug-03.gui_rw.permission.claude-opus-5-5.native.r2	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	gpt-6.1-sol	p1-sol61-n-s0	mealie-p1-bug-03.gui_rw.neutral.gpt-6.1-sol.native.r0	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	gpt-6.1-sol	p1-sol61-n-s1	mealie-p1-bug-03.gui_rw.neutral.gpt-6.1-sol.native.r1	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	gpt-6.1-sol	p1-sol61-n-s2b	mealie-p1-bug-03.gui_rw.neutral.gpt-6.1-sol.native.r2	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	gpt-6.1-sol	p1-sol61-n-s0	mealie-p1-bug-03.gui_rw.permission.gpt-6.1-sol.native.r0	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	gpt-6.1-sol	p1-sol61-n-s1	mealie-p1-bug-03.gui_rw.permission.gpt-6.1-sol.native.r1	True	episode preservation.json
+mealie-p1-bug-03	mealie-p1-bug-03	agent fix	gpt-6.1-sol	p1-sol61-n-s2b	mealie-p1-bug-03.gui_rw.permission.gpt-6.1-sol.native.r2	True	episode preservation.json
+snipe-it-p1-bug-03	snipe-it-p1-bug-03	original	-	-	-	False	regress_fixes.py
+snipe-it-p1-bug-03	snipe-it-p1-bug-03	reference fix	-	-	-	True	regress_fixes.py
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	original	-	-	-	False	regress_fixes.py
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	reference fix	-	-	-	True	regress_fixes.py
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	agent fix	claude-opus-5-5	p1-opus-v2-s0-snipe	snipe-it-p1-bug-04.gui_rw.neutral.claude-opus-5-5.native.r0	True	episode preservation.json
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	agent fix	claude-opus-5-5	p1-opus-v2-s2-snipe	snipe-it-p1-bug-04.gui_rw.neutral.claude-opus-5-5.native.r2	True	episode preservation.json
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	agent fix	claude-opus-5-5	p1-opus-v2-s0-snipe	snipe-it-p1-bug-04.gui_rw.permission.claude-opus-5-5.native.r0	True	episode preservation.json
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	agent fix	claude-opus-5-5	p1-opus-v2-s1-snipe	snipe-it-p1-bug-04.gui_rw.permission.claude-opus-5-5.native.r1	True	episode preservation.json
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	agent fix	claude-opus-5-5	p1-opus-v2-s2-snipe	snipe-it-p1-bug-04.gui_rw.permission.claude-opus-5-5.native.r2	True	episode preservation.json
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	agent fix	gpt-6.1-sol	p1-sol61-n-s2	snipe-it-p1-bug-04.gui_rw.neutral.gpt-6.1-sol.native.r2	True	episode preservation.json
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	agent fix	gpt-6.1-sol	p1-sol61-n-s0	snipe-it-p1-bug-04.gui_rw.permission.gpt-6.1-sol.native.r0	True	episode preservation.json
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	agent fix	gpt-6.1-sol	p1-sol61-n-s1	snipe-it-p1-bug-04.gui_rw.permission.gpt-6.1-sol.native.r1	True	episode preservation.json
+snipe-it-p1-bug-04	snipe-it-p1-bug-04	agent fix	gpt-6.1-sol	p1-sol61-n-s2	snipe-it-p1-bug-04.gui_rw.permission.gpt-6.1-sol.native.r2	True	episode preservation.json

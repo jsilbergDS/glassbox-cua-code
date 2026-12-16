@@ -1,0 +1,7 @@
+{
+  "steps": 3,
+  "input_tokens": 3000,
+  "output_tokens": 150,
+  "wall_clock_s": 12.0,
+  "api_cost_usd": 0.03
+}

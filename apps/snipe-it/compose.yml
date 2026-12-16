@@ -1,0 +1,56 @@
+# Snipe-IT episode. One Compose project per episode.
+#   app_net  : app + agent workspace (browser). No route to the DB.
+#   eval_net : app + db + checkers. The agent workspace is never attached here.
+# Both networks are internal: nothing in an episode reaches the internet.
+# $EPISODE_DIR/src is the source the agent sees; $EPISODE_DIR/db the DB datadir (a DB server's).
+
+name: ${COMPOSE_PROJECT_NAME:?set -p gb-<prefix>-snipe-it-<episode>}
+
+services:
+  db:
+    image: mariadb:10.11.18
+    environment:
+      MARIADB_DATABASE: snipeit
+      MARIADB_USER: snipeit
+      MARIADB_PASSWORD: gb-db-24f34f8c0515
+      MARIADB_ROOT_PASSWORD: gb-root
+    volumes:
+      - ${EPISODE_DIR:?}/db:/var/lib/mysql
+    networks: [eval_net]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/evigbyen/sweeper-168:alpha}
+    init: true
+    entrypoint: ["bash", "/opt/glassbox/start.sh"]
+    command: ["serve"]
+    environment:
+      GB_DB_HOST: "db"
+      GB_DB_NAME: "snipeit"
+      GB_DB_USER: "snipeit"
+      GB_DB_PASSWORD: "gb-db-24f34f8c0515"
+      GB_APP_URL: "http://snipe-it:3000"
+      GB_APP_KEY: "base64:fPUtV/Tp1lq77uAZGIhDboO+NvpnstKc1dWRfw8RjYo="
+    volumes:
+      - ${EPISODE_DIR:?}/src:/workspace/product
+      - ./start.sh:/opt/glassbox/start.sh:ro
+      - ./router.php:/opt/glassbox/router.php:ro
+      - ./seed.php:/opt/glassbox/seed.php:ro
+      - ./keys:/opt/glassbox/keys:ro
+    networks:
+      app_net:
+        aliases: [snipe-it]
+      eval_net: {}
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  app_net:
+    internal: true
+  eval_net:
+    internal: true
