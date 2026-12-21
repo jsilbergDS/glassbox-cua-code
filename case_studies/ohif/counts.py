@@ -6,15 +6,14 @@
 
 OHIF Viewer 3.13.18, nodule outlining: 8 held-out patients (24 nodules) in 3 exam batches, one exam pass per arm, each
 batch done by one fresh black box agent (Claude Opus 5.5, medium effort). Arms: the original viewer and the selected
-practice build (Auto Contour; exams with release notes written from the code diff alone). Each nodule's IoU is
+practice build (Click to Outline, `rad-oa313-rec10_cs`; exams with release notes written from the code diff alone). Each nodule's IoU is
 against the LIDC-IDRI 50% consensus mask on its slice, by exact area (case_studies/ohif/score.py: DICOM image
 coordinates, pixel x spans [x, x+1]; a pixel half inside an outline counts half); a nodule with no saved outline counts
 as IoU 0. With --records the six exams are rescored from their saved DICOM reports (score-exam-*/saved/) against the
-nodule table RUN_RECORDS/ohif-server/truth/radfeas/oracle_annot_truth.json; the IoU in job.json is from the earlier
-scorer, which filled pixels as if outline coordinates were pixel centers (half a pixel off) and is not used.
+nodule table RUN_RECORDS/ohif-server/truth/radfeas/oracle_annot_truth.json.
 
-Expected output: original 323 actions, mean IoU 0.711, 22 of 24 nodules at IoU >= 0.50; build 220 actions, mean IoU
-0.706, 22 of 24 at IoU >= 0.50; build higher on 12 of 24 nodules; 31.9% fewer actions.
+Expected output: original 323 actions, mean IoU 0.711, 22 of 24 nodules at IoU >= 0.50; build 178 actions, mean IoU
+0.777, 23 of 24 at IoU >= 0.50; build higher on 17 of 24 nodules; 44.9% fewer actions.
 """
 import argparse
 import json
@@ -24,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "case_studies/ohif/data/exams.json"
 # arm -> (run folder under <records>/ohif-server/runs, exam keys of batch 1, 2 and 3)
-ARMS = {"original": ("rad-oa313-baseline", ["1", "2", "3"]), "build": ("rad-oa313-rec3", ["1dn", "2dn", "3dn"])}
+ARMS = {"original": ("rad-oa313-baseline", ["1", "2", "3"]), "build": ("rad-oa313-rec10_cs", ["1dn", "2dn", "3dn"])}
 KEEP = ("batch", "model", "status", "steps", "cost_usd", "patients", "final_message")
 
 

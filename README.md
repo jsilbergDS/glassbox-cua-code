@@ -1,7 +1,7 @@
 # Glass Box Computer Use Agents
 
 Code and data for the blog post *Glass Box Computer Use Agents: Can CUAs leave software better than they found it in
-the process of completing their tasks?* (https://glassbox-cua.netlify.app).
+the process of completing their tasks?* (https://zou-group.github.io/glassbox-cua/).
 
 A computer-use agent (CUA) completes ordinary user tasks in open-source apps through the screen. In the **glass box**
 setting it also gets the app's source code and a tool to rebuild and restart the app, so it can fix a bug, add a
@@ -91,6 +91,15 @@ uv run python -m case_studies.healthadmin.job --help
 Runs write to `runs/` (one folder per run, plus the spend ledger `runs/spend-ledger.json`). The folder is created at
 run time and is not part of the repository (it is in `.gitignore`); the runs behind the post are in the separate run
 records archive described above.
+
+### Paperless-ngx frontend
+
+The stock image seeds the snapshot. Editable episodes use a development image with Angular dependencies.
+After building the base Paperless snapshot, run this from the repository root before launching Paperless tasks.
+
+```bash
+docker build -f apps/paperless/dev.Dockerfile -t glassbox/paperless:3.3.3-dev "${GB_DATA:-/srv/glassbox}/snapshots/paperless/src"
+```
 
 ## Running the tests
 

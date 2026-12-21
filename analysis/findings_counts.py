@@ -3,8 +3,7 @@
     uv run python analysis/findings_counts.py
 
 Inputs (all in data/, described in docs/numbers.md):
-- episodes.json: one row per counted agent run (1002: 501 per model, 36 tasks), plus the first set of Paperless
-  runs, which finding 6 uses.
+- episodes.json: one row per counted agent run (1002: 501 per model, 36 tasks).
 - bug-fix-regression-tests.tsv: the regression test behind "fixed the bug" (finding 1).
 - maintainer-prompt-builds.tsv: translation and test checks of each build (finding 4), from analysis/scan_builds.py.
 - code-change-reviews.tsv: one review per counted code change (finding 5).

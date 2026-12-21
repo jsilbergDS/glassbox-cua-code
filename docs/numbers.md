@@ -222,11 +222,17 @@ with the same per-task action limits; neither prompt states the limit. A "build"
 There is one row per build in `maintainer-prompt-builds.tsv`, written by `analysis/scan_builds.py` from each
 build's `final.diff`.
 
+The original 24 Paperless-ngx maintainer runs used a stock image that could not rebuild the frontend.
+We replaced all 24 with runs using the same development image as Recurring (run suffix `-plmfix`).
+Across both models, the task checker passed in 84 of 102 Recurring runs and 64 of 102 maintainer runs.
+Respectively, 21 and 43 runs reached the action limit.
+
 **On-screen text.** `adds_screen_text` is `yes` when the build changes a template or front-end component or a
 translation file, or hard-coded on-screen text was found. Builds that change only the server (for example a new
 API action, or what an existing button does) add no on-screen text and are left out of the translation count:
-Claude 6 Recurring builds (Paperless-ngx afford-01 and -03, all API-only) and 7 maintainer-friendly builds
-(Paperless-ngx afford-01, afford-03 and hostile-04, Snipe-IT afford-02).
+Claude 6 Recurring builds (Paperless-ngx afford-01 and -03, all API-only) and 5 Claude maintainer-friendly builds
+(Paperless-ngx afford-03 and hostile-04, Snipe-IT afford-02). One GPT maintainer-friendly build
+(Paperless-ngx hostile-04) also had no detected on-screen text.
 
 **Translation check.** A build follows the maintainers' convention for on-screen text when none of its added
 lines outside the translation files and tests show English on-screen text that bypasses the app's translation
@@ -243,18 +249,18 @@ column lists them.
 
 | | Claude, Recurring | Claude, + maintainer | GPT, Recurring | GPT, + maintainer |
 |---|---|---|---|---|
-| Changed the app | 33 of 51 | 30 of 51 | 48 of 51 | 40 of 51 |
-| Builds that added on-screen text | 27 | 23 | 48 | 40 |
-| New on-screen text all through translations | 2 of 27 | 20 of 23 | 6 of 48 | 38 of 40 |
-| Added or changed tests | 0 of 33 | 13 of 30 | 13 of 48 | 33 of 40 |
+| Changed the app | 33 of 51 | 29 of 51 | 48 of 51 | 39 of 51 |
+| Builds that added on-screen text | 27 | 24 | 48 | 38 |
+| New on-screen text all through translations | 2 of 27 | 21 of 24 | 6 of 48 | 36 of 38 |
+| Added or changed tests | 0 of 33 | 12 of 29 | 13 of 48 | 32 of 39 |
 
 By task set (the first 8 tasks / the other 9):
 
 | | Claude, Recurring | Claude, + maintainer | GPT, Recurring | GPT, + maintainer |
 |---|---|---|---|---|
-| Changed the app | 15 / 18 | 10 / 20 | 24 / 24 | 18 / 22 |
-| All through translations | 1 of 15 / 1 of 12 | 10 of 10 / 10 of 13 | 0 of 24 / 6 of 24 | 16 of 18 / 22 of 22 |
-| Added or changed tests | 0 / 0 | 0 / 13 | 1 / 12 | 11 / 22 |
+| Changed the app | 15 / 18 | 10 / 19 | 24 / 24 | 18 / 21 |
+| All through translations | 1 of 15 / 1 of 12 | 10 of 10 / 11 of 14 | 0 of 24 / 6 of 24 | 16 of 18 / 20 of 20 |
+| Added or changed tests | 0 / 0 | 0 / 12 | 1 / 12 | 11 / 21 |
 
 ## Finding 5: about 20% of the code changes did not give users a working improvement
 

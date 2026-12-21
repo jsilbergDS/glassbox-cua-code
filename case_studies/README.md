@@ -22,8 +22,9 @@ about the runs inside. Run folders, exam keys and arms use these names:
 | `path-measure-q7_baseline` | QuPath: exams on the original QuPath 0.7.0 |
 | `path-measure-q7m_rec1`, `_rec2`, `_rec3` | QuPath builds 1, 2 and 3: one glass box practice agent each (practice rounds `round-1`, `round-2`) and the exams on its build. `q7` is QuPath 0.7.0; `m` marks the practice prompt that asks for changes the way the project's maintainers would want |
 | `rad-oa313-baseline` | OHIF: exams on the original OHIF Viewer 3.13.18 (`oa`: the Oracle Annotation task) |
-| `rad-oa313-rec1`, `_rec2`, `_rec3` | OHIF: the three glass box practice agents; only `rec3`'s build was examined |
-| `rec1`, `rec2`, `rec3` | The `--setting` values of the QuPath and OHIF jobs: three independent practice agents, each told the job recurs |
+| `rad-oa313-rec9_cs`, `_rec10_cs` | OHIF: two independent glass box practice agents with read-only access to OHIF's installed `node_modules` (`@cornerstonejs/*`, via `apps/ohif313/workspace.shell.yml`) and the exact-area scorer; `rec10_cs` ("Click to Outline") was chosen after inspecting both builds before any exam |
+| `rad-oa313-rec1`, `_rec2`, `_rec3` | Earlier OHIF practice agents run before `node_modules` was mounted in the shell (`rec3` built Auto Contour, `case_studies/ohif/builds/autocontour.diff`, with a half-pixel offset bug in `imageToWorldCoords`) |
+| `rec1`, `rec2`, `rec3` (and `rec9_cs`, `rec10_cs` for OHIF) | The `--setting` values of the QuPath and OHIF jobs: independent practice agents, each told the job recurs |
 | exam keys `1`, `2`, `3` | Exam batches 1 to 3 on the original app (episode folders `exam-1`, ...) |
 | exam keys `1dn`, `2dn`, `3dn` | The same batches on a build, with release notes written from the code diff alone (`dn`) |
 | `hab-cred-hint` | HealthAdminBench: the exam pass the site's numbers come from, whose prompt includes the line saying where the payer-portal logins are |
@@ -71,31 +72,31 @@ scorer: `case_studies/ohif/score.py`)
   outline counts as IoU 0.
 - Exams: 8 held-out patients, 24 nodules, in 3 batches; one fresh agent per batch (Claude Opus 5.5, medium effort),
   limit 220 actions; one pass per arm.
-- Practice: three independent glass box agents, each two practice sessions (9 patients, 19 nodules, not in the
-  exams), 100 actions per session. All three builds were inspected before any exam and the third (Auto Contour,
-  `case_studies/ohif/builds/autocontour.diff`) was chosen; only it was examined.
+- Practice: two independent glass box agents (`rad-oa313-rec9_cs`, `rad-oa313-rec10_cs`), each two practice sessions
+  (9 patients, 19 nodules, not in the exams), 100 actions per session, with OHIF's installed `node_modules`
+  (`@cornerstonejs/*`) mounted read-only in the shell (`apps/ohif313/workspace.shell.yml`) and exact-area feedback.
+  Both builds were inspected before any exam and `rec10_cs` ("Click to Outline",
+  `case_studies/ohif/builds/click_to_outline.diff`) was chosen; only it was examined.
 
 | Arm (run folder in `RUN_RECORDS/ohif-server/runs/`) | Batch 1 | Batch 2 | Batch 3 | Actions | Mean IoU (24 nodules) |
 |---|---|---|---|---|---|
 | Original OHIF (`rad-oa313-baseline`, exams `1`, `2`, `3`) | 113 | 104 | 106 | **323** | **0.711** |
-| Glass box build (`rad-oa313-rec3`, exams `1dn`, `2dn`, `3dn`) | 47 | 60 | 113 | **220** | **0.706** |
+| Glass box build (`rad-oa313-rec10_cs`, exams `1dn`, `2dn`, `3dn`) | 43 | 68 | 67 | **178** | **0.777** |
 
-- 323 to 220 actions is 31.9% fewer ("32%" in the heading).
-- IoU per nodule, original to build (printed by the script): IoU of at least 0.50 on 22 of 24 nodules in both arms;
-  at least 0.70 on 16 (original) and 11 (build); higher on the build for 12 of 24 nodules.
-- The build's contours are half a pixel up and to the left of the pixels it segmented. `AutoContourROITool.ts`
-  traces the pixel edges (pixel x spans [x, x+1]) and then subtracts 0.5 before calling Cornerstone3D's
-  `imageToWorldCoords`, which already subtracts 0.5 itself (`autocontour.diff`, line 334). Moving the build's 23
-  saved contours back by half a pixel gives mean IoU 0.790, higher than the original on 19 of 24 nodules; this is a
-  check made after the exams, not the build's score.
-- An earlier version of `score.py` filled pixels as if outline coordinates were pixel centers. That moved every
-  outline half a pixel and gave 0.666 (original) and 0.792 (build): the original's ellipses are centered on the true
-  pixel centers (median offset 0.02 px), so it lost overlap, while the build's half-pixel error was canceled. The
-  IoU fields in the run folders' `job.json` files are from that version; `counts.py --records` rescores the saved
-  DICOM reports instead. Both checks in this paragraph and the one above: `case_studies/ohif/half_pixel_check.py`.
-- The clip's example nodule is LIDC-IDRI-0011 nodule 1 (exam batch 1): IoU 0.820 on the original viewer, 0.802 on the
-  build (in the data file). The action counts in its caption (13 and 4) are not computed by a script; they come from
-  the two episodes' trajectories (`exam-1` and `exam-1dn` in the run folders above).
+- 323 to 178 actions is 44.9% fewer ("45%" in the heading); the build is faster on all three batches.
+- IoU per nodule, original to build (printed by the script): IoU of at least 0.50 on 22 (original) and 23 (build) of 24
+  nodules; at least 0.70 on 16 (original) and 19 (build); at least 0.80 on 6 (original) and 11 (build); higher on the
+  build for 17 of 24 nodules.
+- Discrete pixel-center verification (`-0.5` shift in `skimage.draw.polygon`) agrees: 0.721 (original) to 0.792 (build),
+  with zero boundary sensitivity (`0.7916` at `-0.4999`, `-0.5000`, and `-0.5001`). Median centroid offset of the build's
+  24 outlines from true `[x, x+1]` pixel centers is `(+0.17, +0.10)` px.
+- On `LIDC-IDRI-0020` (1 nodule, slice 35), the exam agent's first save failed and it redrew the nodule, leaving two
+  overlapping outlines of the same nodule in the SR (`0.752` and `0.625` IoU, which it flagged in its summary); scoring
+  the worse copy instead changes mean IoU from `0.777` to `0.772` (still 23/24 passing and 17/24 higher than original).
+- Note on earlier runs without `node_modules` mounted (`rad-oa313-rec3`, `autocontour.diff`): without read access to
+  `@cornerstonejs/core`, `AutoContourROITool.ts` subtracted 0.5 before calling `imageToWorldCoords` (which already
+  subtracts 0.5), giving 220 actions and 0.706 exact-area IoU (`case_studies/ohif/half_pixel_check.py`). With
+  `@cornerstonejs/core` mounted read-only, `rec10_cs` used `vtkImage.indexToWorld` with exact `-0.5` pixel-corner math.
 
 ## HealthAdminBench: prior authorization requests
 

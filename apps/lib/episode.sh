@@ -109,6 +109,13 @@ start_all() {
   # An empty HEALTH_URL: the app has no server (QuPath, a desktop app in the display
   # container); browser_ready's window check is its readiness check.
   compose up -d app && { [ -z "$HEALTH_URL" ] || wait_healthy; }
+  if [ "$APP" = paperless ] && [[ "$(condition)" == gui_rw* ]]; then
+    if ! grep -q 'bash /opt/glassbox/build-ui.sh' "$APP_DIR/restart.sh" ||
+       ! compose exec -T app sh -ec 'test -s /opt/glassbox/build-ui.sh && test -x /opt/paperless-ui/node_modules/.bin/ng'; then
+      echo "Paperless cannot rebuild Angular. Build the development image and check the restart hook." >&2
+      return 1
+    fi
+  fi
   compose up -d && browser_ready
 }
 

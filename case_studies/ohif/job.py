@@ -6,21 +6,25 @@ position, outlines the nodule's boundary and saves the patient's annotations to 
 outline is scored by IoU against the LIDC-IDRI 50% radiologist-consensus mask on that slice
 (case_studies/ohif/score.py, eval side).
 
-Practice (settings rec1, rec2, rec3: three independent glass box agents, each told the job recurs): one gui_rw episode
-(OHIF's source at /src, restart_app rebuilds it) over two practice sessions (9 patients, 19 nodules in all; the prompt
-calls each session a week), with per-nodule IoU feedback between sessions. If the agent changed OHIF, its source is
-built into a build. The builds are inspected before any exam and one is chosen (rec3, which added a general Auto Contour
-tool). Exam: one fresh black box agent (gui: browser only) per batch of held-out patients (8 patients, 24 nodules, 3
+Practice (independent glass box agents, each told the job recurs): one gui_rw episode (OHIF's source at /src,
+restart_app rebuilds it) over two practice sessions (9 patients, 19 nodules in all; the prompt calls each session a
+week), with per-nodule IoU feedback between sessions. If the agent changed OHIF, its source is built into a build.
+Settings rec9_cs and rec10_cs ran with apps/ohif313/workspace.shell.yml, which mounts OHIF's installed node_modules
+(including @cornerstonejs/*) read-only at /src/node_modules (apps/lib/episode.sh adds it to every shell condition);
+their builds were inspected before any exam and rec10_cs's (Click to Outline, case_studies/ohif/builds/
+click_to_outline.diff) was chosen and examined. Settings rec1-rec3 ran earlier, when /src/node_modules was empty;
+rec3's build (Auto Contour, builds/autocontour.diff) was examined then and is kept for comparison
+(case_studies/ohif/half_pixel_check.py). Exam: one fresh black box agent (gui: browser only) per batch of held-out patients (8 patients, 24 nodules, 3
 batches), on the original viewer (setting baseline, with one line saying it is the standard release) or on the chosen
 build (with release notes written from the code diff alone, case_studies/release_notes.py).
 
-    python -m case_studies.ohif.job --setting rec3 --phase practice [--dry]
-    python -m case_studies.ohif.job --setting rec3 --phase exam --batch 1
+    python -m case_studies.ohif.job --setting rec10_cs --phase practice [--dry]
+    python -m case_studies.ohif.job --setting rec10_cs --phase exam --batch 1
     python -m case_studies.ohif.job --setting baseline --phase exam --batch 1
 
 Output: runs/rad-oa313-<setting>/job.json. Environment: GB_DATA (snapshots, episodes and builds, default
 /srv/glassbox); --truth (the per-patient nodule table: series UID, slice count, each nodule's viewer slice, screen
-position and consensus contour) and --scorer-python (a Python with numpy, pydicom and scikit-image for the scorer).
+position and consensus contour) and --scorer-python (a Python with numpy, pydicom and shapely for the scorer).
 """
 from __future__ import annotations
 
@@ -66,6 +70,8 @@ SETTINGS = {
     "rec1": ("code", "r1"),
     "rec2": ("code", "r2"),
     "rec3": ("code", "r3"),
+    "rec9_cs": ("code", "r9c"),
+    "rec10_cs": ("code", "r10c"),
 }
 
 
@@ -414,9 +420,9 @@ class Job:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--setting", choices=list(SETTINGS), required=True,
-                    help="baseline: exams on the original OHIF 3.13.18 (no practice); rec1, rec2, rec3: three "
+                    help="baseline: exams on the original OHIF 3.13.18 (no practice); rec1-rec3, rec9_cs, rec10_cs: "
                          "independent glass box practice agents, each told the job recurs, and exams on that agent's "
-                         "build (the post examined rec3's)")
+                         "build (the post examines rec10_cs's)")
     ap.add_argument("--phase", choices=["practice", "exam"], required=True)
     ap.add_argument("--batch", type=int, choices=[1, 2, 3], default=1, help="exam batch")
     ap.add_argument("--week-steps", type=int, nargs=2, default=[100, 100],

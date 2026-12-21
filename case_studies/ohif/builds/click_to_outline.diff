@@ -1,0 +1,620 @@
+diff --git a/extensions/cornerstone/src/customizations/toolbarButtonsCustomization.ts b/extensions/cornerstone/src/customizations/toolbarButtonsCustomization.ts
+index 6997921..343082e 100644
+--- a/extensions/cornerstone/src/customizations/toolbarButtonsCustomization.ts
++++ b/extensions/cornerstone/src/customizations/toolbarButtonsCustomization.ts
+@@ -564,6 +564,17 @@ const toolbarButtons: Button[] = [
+       evaluate: 'evaluate.cornerstoneTool',
+     },
+   },
++  {
++    id: 'RegionOutline',
++    uiType: 'ohif.toolButton',
++    props: {
++      icon: 'icon-tool-freehand-roi',
++      label: i18n.t('Buttons:Click to Outline'),
++      tooltip: i18n.t('Buttons:Click to Outline (auto-outline the bright region under the click)'),
++      commands: setToolActiveToolbar,
++      evaluate: 'evaluate.cornerstoneTool',
++    },
++  },
+   // Window Level
+   {
+     id: 'WindowLevel',
+@@ -758,6 +769,7 @@ export const toolbarSections = {
+     'PlanarFreehandROI',
+     'SplineROI',
+     'LivewireContour',
++    'RegionOutline',
+   ],
+ 
+   MoreTools: [
+diff --git a/extensions/cornerstone/src/initCornerstoneTools.js b/extensions/cornerstone/src/initCornerstoneTools.js
+index 910e59b..0840045 100644
+--- a/extensions/cornerstone/src/initCornerstoneTools.js
++++ b/extensions/cornerstone/src/initCornerstoneTools.js
+@@ -52,6 +52,7 @@ import * as polySeg from '@cornerstonejs/polymorphic-segmentation';
+ 
+ import CalibrationLineTool from './tools/CalibrationLineTool';
+ import ImageOverlayViewerTool from './tools/ImageOverlayViewerTool';
++import RegionOutlineTool from './tools/RegionOutlineTool';
+ 
+ export default function initCornerstoneTools(configuration = {}) {
+   CrosshairsTool.isAnnotation = false;
+@@ -107,6 +108,7 @@ export default function initCornerstoneTools(configuration = {}) {
+   addTool(PlanarFreehandROITool);
+   addTool(SplineROITool);
+   addTool(LivewireContourTool);
++  addTool(RegionOutlineTool);
+   addTool(OrientationMarkerTool);
+   addTool(WindowLevelRegionTool);
+   addTool(PlanarFreehandContourSegmentationTool);
+@@ -169,6 +171,7 @@ const toolNames = {
+   UltrasoundAnnotation: UltrasoundPleuraBLineTool.toolName,
+   SplineROI: SplineROITool.toolName,
+   LivewireContour: LivewireContourTool.toolName,
++  RegionOutline: RegionOutlineTool.toolName,
+   PlanarFreehandROI: PlanarFreehandROITool.toolName,
+   OrientationMarker: OrientationMarkerTool.toolName,
+   WindowLevelRegion: WindowLevelRegionTool.toolName,
+diff --git a/extensions/cornerstone/src/tools/RegionOutlineTool.ts b/extensions/cornerstone/src/tools/RegionOutlineTool.ts
+new file mode 100644
+index 0000000..ac2c650
+--- /dev/null
++++ b/extensions/cornerstone/src/tools/RegionOutlineTool.ts
+@@ -0,0 +1,198 @@
++import { getEnabledElement, eventTarget, triggerEvent } from '@cornerstonejs/core';
++import {
++  BaseTool,
++  annotation as csAnnotation,
++  Enums as csToolsEnums,
++  PlanarFreehandROITool,
++} from '@cornerstonejs/tools';
++import { segmentRegion, traceOuterBoundary } from './regionOutlineUtils';
++
++/**
++ * RegionOutlineTool
++ *
++ * One-click outline of a compact, bright structure (e.g. a pulmonary nodule on CT)
++ * on the current slice. On click, the tool:
++ *  1. snaps the seed to the nearest pixel above `maxThreshold` (within `seedSearchRadiusMm`),
++ *  2. grows a 4-connected region above an adaptive threshold (half-way between the seed
++ *     intensity and `backgroundValue`, clamped to [`minThreshold`, `maxThreshold`]),
++ *     limited to `maxRadiusMm` around the seed,
++ *  3. detaches thin attached structures (vessels, pleura) with a morphological opening whose
++ *     radius is increased until the region no longer reaches the `maxRadiusMm` limit;
++ *     if that fails (broadly attached, e.g. juxtapleural nodules), the large structure, i.e.
++ *     what survives an opening of radius `largeStructureRadiusMm`, is removed instead,
++ *  4. creates a closed PlanarFreehandROI annotation following the region boundary.
++ *
++ * The result is a regular PlanarFreehandROI measurement: it can be edited, is listed in the
++ * measurements panel, and is exported to DICOM SR like a hand-drawn freehand ROI.
++ */
++class RegionOutlineTool extends BaseTool {
++  static toolName = 'RegionOutline';
++
++  constructor(
++    toolProps = {},
++    defaultToolProps = {
++      supportedInteractionTypes: ['Mouse', 'Touch'],
++      configuration: {
++        backgroundValue: -850,
++        minThreshold: -650,
++        maxThreshold: -300,
++        seedSearchRadiusMm: 8,
++        maxRadiusMm: 25,
++        maxOpeningRadiusPx: 4,
++        largeStructureRadiusMm: 10,
++      },
++    }
++  ) {
++    super(toolProps, defaultToolProps);
++  }
++
++  preMouseDownCallback = evt => {
++    const { element, currentPoints } = evt.detail;
++    try {
++      this.outlineAt(element, currentPoints.world);
++    } catch (e) {
++      console.warn('RegionOutline: failed to outline region', e);
++    }
++    return true;
++  };
++
++  preTouchStartCallback = evt => this.preMouseDownCallback(evt);
++
++  outlineAt(element, worldPos) {
++    const { viewport } = getEnabledElement(element) as any;
++    const imageData = viewport.getImageData();
++    if (!imageData) {
++      return;
++    }
++    const { dimensions, spacing, direction, voxelManager } = imageData;
++    const vtkImage = imageData.imageData;
++    let scalarData = null;
++    try {
++      scalarData = imageData.scalarData;
++    } catch (e) {
++      scalarData = null;
++    }
++    const getRaw = idx => (scalarData ? scalarData[idx] : voxelManager.getAtIndex(idx));
++
++    // Convert stored values to modality values (e.g. HU) if the image was not pre-scaled
++    const csImage = viewport.getCornerstoneImage?.();
++    let slope = 1;
++    let intercept = 0;
++    if (csImage && !csImage.preScale?.scaled) {
++      slope = csImage.slope ?? 1;
++      intercept = csImage.intercept ?? 0;
++    }
++
++    const ijk = vtkImage.worldToIndex([...worldPos]).map(v => Math.round(v));
++    const camera = viewport.getCamera();
++    const { viewPlaneNormal, viewUp } = camera;
++
++    // The index axis most aligned with the view plane normal is the slice axis
++    let normalAxis = 2;
++    let best = -1;
++    for (let a = 0; a < 3; a++) {
++      const d = Math.abs(
++        direction[a * 3] * viewPlaneNormal[0] +
++          direction[a * 3 + 1] * viewPlaneNormal[1] +
++          direction[a * 3 + 2] * viewPlaneNormal[2]
++      );
++      if (d > best) {
++        best = d;
++        normalAxis = a;
++      }
++    }
++    const [uAxis, vAxis] = [0, 1, 2].filter(a => a !== normalAxis);
++    const strides = [1, dimensions[0], dimensions[0] * dimensions[1]];
++    const toIjk = (u, v) => {
++      const p = [0, 0, 0];
++      p[uAxis] = u;
++      p[vAxis] = v;
++      p[normalAxis] = ijk[normalAxis];
++      return p;
++    };
++
++    const cfg = this.configuration;
++    const rMm = cfg.maxRadiusMm + cfg.seedSearchRadiusMm + 2 * cfg.largeStructureRadiusMm;
++    const u0 = Math.max(0, ijk[uAxis] - Math.ceil(rMm / spacing[uAxis]));
++    const v0 = Math.max(0, ijk[vAxis] - Math.ceil(rMm / spacing[vAxis]));
++    const u1 = Math.min(dimensions[uAxis] - 1, ijk[uAxis] + Math.ceil(rMm / spacing[uAxis]));
++    const v1 = Math.min(dimensions[vAxis] - 1, ijk[vAxis] + Math.ceil(rMm / spacing[vAxis]));
++    const W = u1 - u0 + 1;
++    const H = v1 - v0 + 1;
++    if (W < 3 || H < 3) {
++      return;
++    }
++    const img = new Float32Array(W * H);
++    for (let v = 0; v < H; v++) {
++      for (let u = 0; u < W; u++) {
++        const p = toIjk(u + u0, v + v0);
++        img[v * W + u] =
++          getRaw(p[0] * strides[0] + p[1] * strides[1] + p[2] * strides[2]) * slope + intercept;
++      }
++    }
++
++    const mask = segmentRegion(img, W, H, ijk[uAxis] - u0, ijk[vAxis] - v0, [
++      spacing[uAxis],
++      spacing[vAxis],
++    ], cfg);
++    if (!mask) {
++      return;
++    }
++    const verts = traceOuterBoundary(mask, W, H);
++    if (verts.length < 4) {
++      return;
++    }
++    // Pixel corners are at index - 0.5; edge midpoints give a smoother outline
++    const polyline = verts.map((a, i) => {
++      const b = verts[(i + 1) % verts.length];
++      return vtkImage.indexToWorld(
++        toIjk((a[0] + b[0]) / 2 + u0 - 0.5, (a[1] + b[1]) / 2 + v0 - 0.5)
++      );
++    });
++
++    const annotation = {
++      invalidated: true,
++      highlighted: false,
++      isLocked: false,
++      isVisible: true,
++      autoGenerated: false,
++      interpolationUID: '',
++      metadata: {
++        toolName: PlanarFreehandROITool.toolName,
++        viewPlaneNormal: [...viewPlaneNormal],
++        viewUp: [...viewUp],
++        FrameOfReferenceUID: viewport.getFrameOfReferenceUID(),
++        referencedImageId: viewport.getCurrentImageId?.(),
++        ...(camera.position ? { cameraPosition: [...camera.position] } : {}),
++      },
++      data: {
++        handles: {
++          points: [],
++          activeHandleIndex: null,
++          textBox: {
++            hasMoved: false,
++            worldPosition: [0, 0, 0],
++            worldBoundingBox: {
++              topLeft: [0, 0, 0],
++              topRight: [0, 0, 0],
++              bottomLeft: [0, 0, 0],
++              bottomRight: [0, 0, 0],
++            },
++          },
++        },
++        contour: { polyline, closed: true },
++        label: '',
++        cachedStats: {},
++      },
++    };
++
++    csAnnotation.state.addAnnotation(annotation as any, element);
++    triggerEvent(eventTarget, csToolsEnums.Events.ANNOTATION_COMPLETED, {
++      annotation,
++      changeType: csToolsEnums.ChangeTypes.Completed,
++    });
++    viewport.render();
++  }
++}
++
++export default RegionOutlineTool;
+diff --git a/extensions/cornerstone/src/tools/regionOutlineUtils.ts b/extensions/cornerstone/src/tools/regionOutlineUtils.ts
+new file mode 100644
+index 0000000..5883e3c
+--- /dev/null
++++ b/extensions/cornerstone/src/tools/regionOutlineUtils.ts
+@@ -0,0 +1,294 @@
++/**
++ * Pure helpers for RegionOutlineTool: seeded region growing on a 2D image and
++ * outer-boundary tracing of a binary mask.
++ */
++
++type RegionConfig = {
++  backgroundValue: number;
++  minThreshold: number;
++  maxThreshold: number;
++  seedSearchRadiusMm: number;
++  maxRadiusMm: number;
++  maxOpeningRadiusPx: number;
++  largeStructureRadiusMm: number;
++};
++
++/**
++ * Segments the bright region around (cu, cv) in a W x H image.
++ * Returns a binary mask (1 = region) or null if nothing was found.
++ */
++export function segmentRegion(
++  img: Float32Array,
++  W: number,
++  H: number,
++  cu: number,
++  cv: number,
++  spacing: [number, number],
++  cfg: RegionConfig
++): Uint8Array | null {
++  const [su, sv] = spacing;
++  const at = (u, v) => img[v * W + u];
++  const meanAt = (u, v) => {
++    let s = 0;
++    let n = 0;
++    for (let dv = -1; dv <= 1; dv++) {
++      for (let du = -1; du <= 1; du++) {
++        const x = u + du;
++        const y = v + dv;
++        if (x >= 0 && y >= 0 && x < W && y < H) {
++          s += at(x, y);
++          n++;
++        }
++      }
++    }
++    return s / n;
++  };
++
++  cu = Math.min(Math.max(cu, 0), W - 1);
++  cv = Math.min(Math.max(cv, 0), H - 1);
++
++  // Seed snapping: nearest pixel brighter than maxThreshold
++  let sx = cu;
++  let sy = cv;
++  if (meanAt(cu, cv) < cfg.maxThreshold) {
++    let bestD = Infinity;
++    const r2 = cfg.seedSearchRadiusMm ** 2;
++    const ru = Math.ceil(cfg.seedSearchRadiusMm / su);
++    const rv = Math.ceil(cfg.seedSearchRadiusMm / sv);
++    for (let dv = -rv; dv <= rv; dv++) {
++      for (let du = -ru; du <= ru; du++) {
++        const x = cu + du;
++        const y = cv + dv;
++        const d = (du * su) ** 2 + (dv * sv) ** 2;
++        if (x < 0 || y < 0 || x >= W || y >= H || d > r2 || d >= bestD) {
++          continue;
++        }
++        if (meanAt(x, y) >= cfg.maxThreshold) {
++          bestD = d;
++          sx = x;
++          sy = y;
++        }
++      }
++    }
++  }
++
++  // Adaptive threshold between the seed intensity and the background
++  const seedVal = Math.min(meanAt(sx, sy), 100);
++  const threshold = Math.max(
++    cfg.minThreshold,
++    Math.min(cfg.maxThreshold, (seedVal + cfg.backgroundValue) / 2)
++  );
++  const maxR2 = cfg.maxRadiusMm ** 2;
++  const inRange = (u, v) => ((u - sx) * su) ** 2 + ((v - sy) * sv) ** 2 <= maxR2;
++  const fg = new Uint8Array(W * H);
++  for (let v = 0; v < H; v++) {
++    for (let u = 0; u < W; u++) {
++      fg[v * W + u] = at(u, v) >= threshold && inRange(u, v) ? 1 : 0;
++    }
++  }
++
++  const component = (mask: Uint8Array, x0: number, y0: number) => {
++    const out = new Uint8Array(W * H);
++    if (!mask[y0 * W + x0]) {
++      return { out, count: 0, touchesLimit: false };
++    }
++    const stack = [y0 * W + x0];
++    out[y0 * W + x0] = 1;
++    let count = 0;
++    let touchesLimit = false;
++    while (stack.length) {
++      const i = stack.pop();
++      count++;
++      const x = i % W;
++      const y = (i - x) / W;
++      const nb = [
++        [x + 1, y],
++        [x - 1, y],
++        [x, y + 1],
++        [x, y - 1],
++      ];
++      for (const [a, b] of nb) {
++        if (a < 0 || b < 0 || a >= W || b >= H || !inRange(a, b)) {
++          touchesLimit = true;
++          continue;
++        }
++        const j = b * W + a;
++        if (mask[j] && !out[j]) {
++          out[j] = 1;
++          stack.push(j);
++        }
++      }
++    }
++    return { out, count, touchesLimit };
++  };
++
++  const morph = (mask: Uint8Array, r: number, erode: boolean) => {
++    const out = new Uint8Array(W * H);
++    const offs = [];
++    for (let dy = -r; dy <= r; dy++) {
++      for (let dx = -r; dx <= r; dx++) {
++        if (dx * dx + dy * dy <= r * r + 0.5) {
++          offs.push([dx, dy]);
++        }
++      }
++    }
++    for (let y = 0; y < H; y++) {
++      for (let x = 0; x < W; x++) {
++        let val = erode ? 1 : 0;
++        for (const [dx, dy] of offs) {
++          const a = x + dx;
++          const b = y + dy;
++          const m = a >= 0 && b >= 0 && a < W && b < H ? mask[b * W + a] : 0;
++          if (erode && !m) {
++            val = 0;
++            break;
++          }
++          if (!erode && m) {
++            val = 1;
++            break;
++          }
++        }
++        out[y * W + x] = val;
++      }
++    }
++    return out;
++  };
++
++  const base = component(fg, sx, sy);
++  if (!base.count) {
++    return null;
++  }
++  let region = base;
++  // Detach thin attached structures while the region leaks to the radius limit
++  for (let r = 1; r <= cfg.maxOpeningRadiusPx && region.touchesLimit; r++) {
++    const eroded = morph(base.out, r, true);
++    let ex = -1;
++    let ey = -1;
++    let bd = Infinity;
++    for (let y = 0; y < H; y++) {
++      for (let x = 0; x < W; x++) {
++        if (eroded[y * W + x]) {
++          const d = (x - sx) ** 2 + (y - sy) ** 2;
++          if (d < bd) {
++            bd = d;
++            ex = x;
++            ey = y;
++          }
++        }
++      }
++    }
++    if (ex < 0 || bd > (r + 2) ** 2) {
++      // the structure under the seed is thinner than the opening radius
++      break;
++    }
++    const opened = morph(component(eroded, ex, ey).out, r, false);
++    for (let i = 0; i < opened.length; i++) {
++      opened[i] &= base.out[i];
++    }
++    const next = component(opened, ex, ey);
++    if (!next.count) {
++      break;
++    }
++    if (next.touchesLimit) {
++      continue;
++    }
++    region = next;
++  }
++  if (region.touchesLimit) {
++    // Broadly attached (e.g. juxtapleural nodule): remove the large attached structure, which
++    // is what survives a morphological opening with a large radius, and keep the remainder.
++    const rBig = Math.max(2, Math.round(cfg.largeStructureRadiusMm / Math.min(su, sv)));
++    const all = new Uint8Array(W * H);
++    for (let i = 0; i < all.length; i++) {
++      all[i] = img[i] >= threshold ? 1 : 0;
++    }
++    const large = morph(morph(all, rBig, true), rBig, false);
++    const rest = new Uint8Array(W * H);
++    for (let i = 0; i < rest.length; i++) {
++      rest[i] = base.out[i] && !large[i] ? 1 : 0;
++    }
++    const cleaned = morph(morph(rest, 1, true), 1, false);
++    let best = null;
++    let bd = (cfg.seedSearchRadiusMm / Math.min(su, sv)) ** 2;
++    for (let y = 0; y < H; y++) {
++      for (let x = 0; x < W; x++) {
++        const d = (x - sx) ** 2 + (y - sy) ** 2;
++        if (cleaned[y * W + x] && d < bd) {
++          bd = d;
++          best = [x, y];
++        }
++      }
++    }
++    if (!best) {
++      return null;
++    }
++    region = component(cleaned, best[0], best[1]);
++  }
++  return region.out;
++}
++
++/**
++ * Traces the outer boundary of a 4-connected binary mask along pixel edges.
++ * Returns the polygon vertices in pixel-corner coordinates (corner (x, y) is the
++ * top-left corner of pixel (x, y)).
++ */
++export function traceOuterBoundary(mask: Uint8Array, W: number, H: number): number[][] {
++  const m = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? mask[y * W + x] : 0);
++  const edges = new Map<number, number[][]>();
++  const key = (x, y) => y * (W + 1) + x;
++  const addEdge = (x0, y0, x1, y1) => {
++    const k = key(x0, y0);
++    if (!edges.has(k)) {
++      edges.set(k, []);
++    }
++    edges.get(k).push([x1, y1]);
++  };
++  let start = null;
++  for (let y = 0; y < H; y++) {
++    for (let x = 0; x < W; x++) {
++      if (!m(x, y)) {
++        continue;
++      }
++      if (!m(x, y - 1)) {
++        addEdge(x, y, x + 1, y);
++        start = start ?? [x, y];
++      }
++      if (!m(x + 1, y)) {
++        addEdge(x + 1, y, x + 1, y + 1);
++      }
++      if (!m(x, y + 1)) {
++        addEdge(x + 1, y + 1, x, y + 1);
++      }
++      if (!m(x - 1, y)) {
++        addEdge(x, y + 1, x, y);
++      }
++    }
++  }
++  const verts = [];
++  if (!start) {
++    return verts;
++  }
++  let cur = start;
++  let prevDir = [1, 0];
++  for (let guard = 0; guard < 4 * (W + 1) * (H + 1); guard++) {
++    const list = edges.get(key(cur[0], cur[1]));
++    if (!list || !list.length) {
++      break;
++    }
++    let idx = 0;
++    if (list.length > 1) {
++      // at diagonal touch points turn right to stay on the same 4-connected region
++      const right = [-prevDir[1], prevDir[0]];
++      const ri = list.findIndex(([nx, ny]) => nx - cur[0] === right[0] && ny - cur[1] === right[1]);
++      idx = ri >= 0 ? ri : 0;
++    }
++    const next = list.splice(idx, 1)[0];
++    verts.push(cur);
++    prevDir = [next[0] - cur[0], next[1] - cur[1]];
++    cur = next;
++    if (cur[0] === start[0] && cur[1] === start[1]) {
++      break;
++    }
++  }
++  return verts;
++}
+diff --git a/modes/basic/src/initToolGroups.ts b/modes/basic/src/initToolGroups.ts
+index 1b9b776..8a614e0 100644
+--- a/modes/basic/src/initToolGroups.ts
++++ b/modes/basic/src/initToolGroups.ts
+@@ -81,6 +81,7 @@ function initDefaultToolGroup(extensionManager, toolGroupService, commandsManage
+       { toolName: toolNames.PlanarFreehandROI },
+       { toolName: toolNames.SplineROI },
+       { toolName: toolNames.LivewireContour },
++      { toolName: toolNames.RegionOutline },
+       { toolName: toolNames.WindowLevelRegion },
+     ],
+     enabled: [{ toolName: toolNames.ImageOverlayViewer }, { toolName: toolNames.ReferenceLines }],
+@@ -226,6 +227,7 @@ function initMPRToolGroup(extensionManager, toolGroupService, commandsManager) {
+       { toolName: toolNames.PlanarFreehandROI },
+       { toolName: toolNames.SplineROI },
+       { toolName: toolNames.LivewireContour },
++      { toolName: toolNames.RegionOutline },
+       { toolName: toolNames.WindowLevelRegion },
+       {
+         toolName: toolNames.PlanarFreehandContourSegmentation,
+diff --git a/platform/core/src/defaults/hotkeyBindings.ts b/platform/core/src/defaults/hotkeyBindings.ts
+index 0c5249b..009df3d 100644
+--- a/platform/core/src/defaults/hotkeyBindings.ts
++++ b/platform/core/src/defaults/hotkeyBindings.ts
+@@ -6,6 +6,20 @@ const bindings = [
+     keys: ['z'],
+     isEditable: true,
+   },
++  {
++    commandName: 'setToolActive',
++    commandOptions: { toolName: 'RegionOutline' },
++    label: 'Click to Outline',
++    keys: ['o'],
++    isEditable: true,
++  },
++  {
++    commandName: 'setToolActive',
++    commandOptions: { toolName: 'EllipticalROI' },
++    label: 'Ellipse',
++    keys: ['shift+o'],
++    isEditable: true,
++  },
+   {
+     commandName: 'scaleUpViewport',
+     label: 'Zoom In',
+diff --git a/platform/i18n/src/locales/en-US/Buttons.json b/platform/i18n/src/locales/en-US/Buttons.json
+index 39e0066..10ec26f 100644
+--- a/platform/i18n/src/locales/en-US/Buttons.json
++++ b/platform/i18n/src/locales/en-US/Buttons.json
+@@ -61,6 +61,8 @@
+   "Freehand ROI": "Freehand ROI",
+   "Spline ROI": "Spline ROI",
+   "Livewire tool": "Livewire tool",
++  "Click to Outline": "Click to Outline",
++  "Click to Outline (auto-outline the bright region under the click)": "Click to Outline (auto-outline the bright region under the click)",
+   "Livewire Contour": "Livewire Contour",
+   "Segment Label Display": "Segment Label Display",
+   "Data Overlay": "Data Overlay",

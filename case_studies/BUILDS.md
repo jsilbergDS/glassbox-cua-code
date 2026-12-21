@@ -19,12 +19,17 @@ git's own index file are left out. Numbers and how to reproduce them: `case_stud
 
 ## OHIF Viewer 3.13.18 (nodule outlining on 8 held-out patients, 24 nodules)
 
-- `ohif/builds/autocontour.diff`: a new Auto Contour tool in the Measure menu (`AutoContourROITool.ts`). One click on a
-  nodule sets the lung window, segments the nodule from the local Hounsfield units with an adaptive threshold, and
-  leaves an ordinary, editable PlanarFreehandROI contour. The build of the third practice agent, chosen after
-  inspecting all three builds and before any exam. Exams: 220 actions and mean IoU 0.706, against 323 actions and
-  0.711 on the original viewer. The tool places each contour half a pixel up and to the left of the pixels it
-  segmented: it subtracts 0.5 before `imageToWorldCoords`, which already does so (line 334 of the diff).
+- `ohif/builds/click_to_outline.diff`: the published build (`rad-oa313-rec10_cs`). Adds a "Click to Outline" tool in the
+  Measure menu (`RegionOutlineTool.ts` and `regionOutlineUtils.ts`, with i18n labels in `Buttons.json`) plus editable
+  hotkeys (`O` for Click to Outline, `Shift+O` for Ellipse ROI). One click on a nodule runs adaptive HU region-growing
+  with vessel/chest-wall detachment and outputs a standard editable `PlanarFreehandROI` contour via
+  `vtkImage.indexToWorld` (zero half-pixel offset error). Selected from two practice agents run with read-only access to
+  `@cornerstonejs/*` (`apps/ohif313/workspace.shell.yml`) before any exam. Exams: 178 actions (−44.9%) and exact-area
+  mean IoU 0.777 (23/24 ≥ 0.50), against 323 actions and 0.711 (22/24) on the original viewer.
+- `ohif/builds/autocontour.diff`: earlier practice build (`rad-oa313-rec3`) run before `node_modules` was mounted in the
+  shell. Added Auto Contour (`AutoContourROITool.ts`), which subtracted 0.5 before `imageToWorldCoords` (line 334),
+  shifting contours half a pixel up-left (220 actions, 0.706 exact-area IoU). Kept for comparison with
+  `case_studies/ohif/half_pixel_check.py`.
 
 ## HealthAdminBench (52 held-out prior authorization tasks, 756 benchmark points)
 

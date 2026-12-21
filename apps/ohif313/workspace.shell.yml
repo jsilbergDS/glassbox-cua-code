@@ -1,0 +1,5 @@
+# Read-only access to OHIF's installed npm dependencies (including @cornerstonejs/*) in the agent shell.
+services:
+  shell:
+    volumes:
+      - ${APP_DEPS:-/srv/glassbox/snapshots/ohif313/deps}/node_modules:/src/node_modules:ro
