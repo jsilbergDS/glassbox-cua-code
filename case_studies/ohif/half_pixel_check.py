@@ -1,6 +1,9 @@
 """OHIF case study: the half-pixel checks behind case_studies/README.md (made after the exams; not exam scores).
 
-    uv run --group analysis python case_studies/ohif/half_pixel_check.py RUN_RECORDS
+    uv run --group analysis python case_studies/ohif/half_pixel_check.py RUN_RECORDS [BUILD_RUN]
+
+BUILD_RUN is the build's run folder under RUN_RECORDS/ohif-server/runs: rad-oa313-rec3 (Auto Contour, the default) or
+rad-oa313-rec10_cs (Click to Outline, the build in the post).
 
 1. Where each arm's saved outlines sit relative to the reference nodule (median offset of the outline's center from
    the center of the reference pixels, in DICOM image coordinates where pixel x spans [x, x+1]), and the fractional
@@ -8,8 +11,10 @@
 2. The build's IoU if its 23 Auto Contour polylines are moved back by (+0.5, +0.5) px, undoing the extra -0.5 in
    AutoContourROITool.ts (autocontour.diff line 334); its one hand-drawn circle is left as saved.
 
-Expected output: original ELLIPSE median offset about (+0.02, -0.02); build POLYLINE vertices all end in .5;
-moved-back build mean IoU 0.790, higher than the original on 19 of 24 nodules.
+Expected output, rad-oa313-rec3: original ELLIPSE median offset about (+0.02, -0.02); build POLYLINE vertices all end
+in .5; moved-back build mean IoU 0.790, higher than the original on 19 of 24 nodules.
+rad-oa313-rec10_cs: build POLYLINE median offset about (+0.13, +0.06), no half-pixel shift; moving its contours by
+(+0.5, +0.5) lowers mean IoU from 0.777 to 0.668.
 """
 import json
 import sys
@@ -20,12 +25,14 @@ from shapely.affinity import translate
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from case_studies.ohif.counts import ARMS  # noqa: E402
+from case_studies.ohif.counts import ARMS as COUNT_ARMS  # noqa: E402
 from case_studies.ohif.score import collect_geoms, ref_geom, score_batch, sr_outlines  # noqa: E402
 
 
 def main() -> None:
     rec = Path(sys.argv[1])
+    build = sys.argv[2] if len(sys.argv) > 2 else "rad-oa313-rec3"
+    ARMS = {"original": COUNT_ARMS["original"], "build": (build, ["1dn", "2dn", "3dn"])}
     truth = json.loads((rec / "ohif-server/truth/radfeas/oracle_annot_truth.json").read_text())
     per = {}
     for arm, (run, keys) in ARMS.items():
