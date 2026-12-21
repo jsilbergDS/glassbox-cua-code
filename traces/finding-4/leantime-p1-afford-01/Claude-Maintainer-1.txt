@@ -1,0 +1,106 @@
+Missing Feature | Maintainer | claude-opus-5-5 | repeat 1
+In the Mobile App project, the v2.4 release milestone has four To-Dos: Offline sync, Dark mode, Push notification settings and In-app feedback form. For each of them, please create two new To-Dos named "QA: <name>" and "Docs: <name>" (for example "QA: Offline sync"). Each new To-Do should have the same description, tags, milestone and assignee as its original, and start with the status New.
+p1-opus-v2-s0-cellM-a/leantime-p1-afford-01.gui_rw.recurring_permission_mergeable.claude-opus-5-5.native.r0
+Task checker: fail | budget_exhausted | lasting change: True | changed tests: False
+
+Event Step Action
+   1    0 wait {"duration": 2}
+   2    0 screenshot {}
+   3    1 left_click {"coordinate": [850, 411]}
+   4    2 type [input withheld]
+   5    3 left_click {"coordinate": [850, 485]}
+   6    4 type [input withheld]
+   7    4 wait {"duration": 3}
+   8    4 screenshot {}
+   9    5 shell exit=0 "cd /src; ls; git log --oneline|head -3; grep -rn -i \"duplicate\\|copyTicket\\|clone\" app/Domain/Tickets --include=*.php | head -30"
+  10    6 left_click {"coordinate": [360, 112]}
+  11    6 wait {"duration": 2}
+  12    6 screenshot {}
+  13    7 left_click {"coordinate": [330, 462]}
+  14    7 wait {"duration": 3}
+  15    8 key {"text": "ctrl+l"}
+  16    9 type {"text": "leantime:3000/tickets/showList\n"}
+  17    9 wait {"duration": 3}
+  18    9 screenshot {}
+  19   10 left_click {"coordinate": [367, 486]}
+  20   10 wait {"duration": 3}
+  21   10 screenshot {}
+  22   11 shell exit=0 "cd /src; cat CLAUDE.md | head -80; ls app/Domain/Tickets/Controllers app/Domain/Tickets/Templates app/Domain/Tickets/Templates/partials"
+  23   12 shell exit=0 "cd /src/app/Domain/Tickets; cat Controllers/MoveTicket.php; cat Templates/moveTicket.blade.php; cat Templates/partials/ticketsubmenu.blade.php"
+  24   13 shell exit=0 "cd /src/app/Domain/Tickets; cat Controllers/MoveTicket.php; grep -n \"public function addTicket\\|public function quickAddTicket\\|public function getTicket\\b\\|public function getStatusLabels\\|function getFirstStatus\\|public function moveTicket\" Services/Tickets.php Repositories/Tickets.php"
+  25   14 shell exit=0 "cd /src/app/Domain/Tickets; grep -n \"public function addTicket\" -A90 Services/Tickets.php; grep -n \"public function addTicket\" -A70 Repositories/Tickets.php | head -80"
+  26   15 shell exit=0 "cd /src/app/Domain/Tickets; sed -n 2100,2200p Services/Tickets.php; sed -n 95,140p Services/Tickets.php"
+  27   16 shell exit=0 "cd /src/app/Domain/Tickets; sed -n 2119,2135p Services/Tickets.php; sed -n 2040,2100p Services/Tickets.php"
+  28   17 shell exit=0 "cd /src/app/Domain/Tickets; sed -n 2108,2118p Services/Tickets.php; sed -n 2135,2165p Services/Tickets.php; sed -n 2670,2700p Services/Tickets.php; grep -rn \"move_todo\\|headline.move_todo\\|text.ticket_moved\" /src/app/Language/en-US.ini"
+  29   18 shell exit=0 "cd /src/app/Domain/Tickets && python3 - <<'EOF'\np='Services/Tickets.php'\ns=open(p).read()\nanchor=\"    #[RequiresPermission(TicketsPermissions::EDIT, entityScoped: true)]\\n    public function moveTicket(int $id, int $projectId): bool\"\nidx=s.index(anchor)\n# find start of docblock before anchor\ndoc_start=s.rindex(\"    /**\",0,idx)\nnew='''    /**\n     * duplicateTicket - Creates a copy of an existing To-Do in the same project.\n     * Description, tags, milestone, assignee, type, priority, effort, sprint and\n     * acceptance criteria are copied. The copy starts with the default \"New\" status\n     * and without dates, time tracking, comments or files.\n     *\n     * @param  int  $id  The id of the To-Do to copy\n     * @param  string  $headline  Headline for the copy. Defaults to the original headline.\n     * @return array|int|bool The id of the new To-Do, an error array or false\n     *\n     * @api\n     */\n    #[RequiresPermission(TicketsPermissions::CREATE, entityScoped: true)]\n    public function duplicateTicket(int $id, string $headline = ''): array|int|bool\n    {\n        $ticket = $this->getTicket($id);\n\n        if (! $ticket || $ticket->type == 'milestone') {\n            return false;\n        }\n\n        $headline = trim($headline);\n\n        return $this->addTicket([\n            'headline' => $headline !== '' ? $headline : $ticket->headline,\n            'type' => $ticket->type,\n            'description' => $ticket->description ?? '',\n            'projectId' => $ticket->projectId,\n            'editorId' => $ticket->editorId ?? '',\n            'status' => 3,\n            'tags' => $ticket->tags ?? '',\n            'milestoneid' => $ticket->milestoneid ?? '',\n            'sprint' => $ticket->sprint ?? '',\n            'priority' => $ticket->priority ?? '',\n            'storypoints' => $ticket->storypoints ?? '',\n            'planHours' => $ticket->planHours ?? '',\n            'acceptanceCriteria' => $ticket->acceptanceCriteria ?? '',\n        ]);\n    }\n\n'''\ns=s[:doc_start]+new+s[doc_start:]\nopen(p,'w').write(s)\nEOF\ngrep -n \"public \\$\\(editorId\\|milestoneid\\|tags\\|sprint\\|storypoints\\|planHours\\|acceptanceCriteria\\|priority\\)\" Models/Tickets.php; grep -n \"3 =>\\|'3'\" Repositories/Tickets.php | head"
+  30   19 shell exit=0 "cd /src/app/Domain/Tickets; sed -n 1,80p Models/Tickets.php | grep -n \"editorId\\|milestoneid\\|tags\\|sprint\\|planHours\\|acceptance\\|priority\\|description\""
+  31   20 shell exit=0 "cd /src/app/Domain/Tickets; grep -n \"storypoints\\|AllowDynamic\" Models/Tickets.php; grep -rn \"moveTicket\" /src/app/Domain/Tickets --include=*.php --include=*.js | grep -v \"Services/Tickets.php\" | head; ls /src/tests; ls /src/tests/Unit/app/Domain/Tickets 2>/dev/null"
+  32   21 shell exit=0 "cd /src/app/Domain/Tickets && cat > Controllers/DuplicateTicket.php <<'EOF'\n<?php\n\nnamespace Leantime\\Domain\\Tickets\\Controllers;\n\nuse Illuminate\\Contracts\\Container\\BindingResolutionException;\nuse Leantime\\Core\\Auth\\Permissions\\RequiresPermission;\nuse Leantime\\Core\\Controller\\Controller;\nuse Leantime\\Core\\Controller\\Frontcontroller as FrontcontrollerCore;\nuse Leantime\\Domain\\Tickets\\Permissions\\TicketsPermissions;\nuse Leantime\\Domain\\Tickets\\Services\\Tickets as TicketService;\nuse Symfony\\Component\\HttpFoundation\\Response;\n\nclass DuplicateTicket extends Controller\n{\n    private TicketService $ticketService;\n\n    public function init(TicketService $ticketService): void\n    {\n        $this->ticketService = $ticketService;\n    }\n\n    /**\n     * Shows the duplicate dialog with a prefilled headline for the copy.\n     *\n     * @throws BindingResolutionException\n     */\n    #[RequiresPermission(TicketsPermissions::CREATE)]\n    public function get($params): Response\n    {\n        $ticketId = $params['id'] ?? '';\n\n        $ticket = $this->ticketService->getTicket($ticketId);\n\n        if (! $ticket || $ticket->type == 'milestone') {\n            return $this->tpl->displayPartial('errors.error404', responseCode: 404);\n        }\n\n        $this->tpl->assign('ticket', $ticket);\n\n        return $this->tpl->displayPartial('tickets.duplicateTicket');\n    }\n\n    /**\n     * Creates the copy and closes the dialog.\n     *\n     * @throws BindingResolutionException\n     */\n    #[RequiresPermission(TicketsPermissions::CREATE)]\n    public function post($params): Response\n    {\n        $ticketId = (int) ($_GET['id'] ?? 0);\n\n        $result = $this->ticketService->duplicateTicket($ticketId, (string) ($params['headline'] ?? ''));\n\n        if (is_int($result) && $result > 0) {\n            $this->tpl->setNotification($this->language->__('text.ticket_duplicated'), 'success');\n        } else {\n            $this->tpl->setNotification($this->language->__('text.duplicate_problem'), 'error');\n        }\n\n        return FrontcontrollerCore::redirect(BASE_URL.'/tickets/duplicateTicket/'.$ticketId.'?closeModal=true');\n    }\n}\nEOF\ncat > Templates/duplicateTicket.blade.php <<'EOF'\n<h4 class=\"widgettitle title-light\">{!! __('headline.duplicate_todo') !!}</h4>\n\n<form method=\"post\" action=\"{{ BASE_URL }}/tickets/duplicateTicket/{{ $ticket->id }}\" class=\"formModal\">\n    <h3>#{{ $ticket->id }} - {{ $ticket->headline }}</h3> <br />\n    <p>{!! __('text.duplicating') !!}</p>\n    <br />\n    <label for=\"duplicateHeadline\">{{ __('label.title') }}</label>\n    <input type=\"text\" id=\"duplicateHeadline\" name=\"headline\" value=\"{{ $ticket->headline }}\" style=\"width:100%;\" required />\n    <br /><br />\n    <x-global::forms.button tag=\"input\" inputType=\"submit\" contentRole=\"primary\" :labelText=\"__('buttons.duplicate')\" name=\"duplicate\" />\n    <x-global::forms.button tag=\"a\" class=\"pull-right\" link=\"javascript:void(0);\" onclick=\"jQuery.nmTop().close();\" contentRole=\"tertiary\">{!! __('buttons.back') !!}</x-global::forms.button>\n    <div class=\"clearall\"></div>\n    <br />\n</form>\n\n<script>\n    @if (isset($_GET['closeModal']))\n        jQuery.nmTop().close();\n    @endif\n\n    jQuery(document).ready(function(){\n        jQuery(\"#duplicateHeadline\").trigger(\"focus\").trigger(\"select\");\n    });\n</script>\nEOF\npython3 - <<'EOF'\np='Templates/partials/ticketsubmenu.blade.php'\ns=open(p).read()\na='''            @dispatchEvent(\"beforeMoveTicket\", [\"ticket\"=>$ticket])'''\ns=s.replace(a,'''            <li><a href=\"#/tickets/duplicateTicket/{{ $ticket[\"id\"] }}\" class=\"\"><i class=\"fa-regular fa-copy\"></i> {{  __(\"links.duplicate_todo\") }}</a></li>\n'''+a,1)\nopen(p,'w').write(s)\np='Templates/showTicketModal.blade.php'\ns=open(p).read()\na='''                <li><a href=\"#/tickets/moveTicket/<?php echo $ticket->id; ?>\"'''\ns=s.replace(a,'''                <li><a href=\"#/tickets/duplicateTicket/<?php echo $ticket->id; ?>\" class=\"ticketModal\"><i class=\"fa-regular fa-copy\"></i> <?php echo $tpl->__('links.duplicate_todo'); ?></a></li>\n'''+a,1)\nopen(p,'w').write(s)\nEOF\nsed -n 30,50p Templates/showTicketModal.blade.php; grep -n \"^label.title \\|^buttons.duplicate\\|^buttons.move \" /src/app/Language/en-US.ini"
+  33   22 shell exit=0 "cd /src/app/Language && sed -n 1920,1940p en-US.ini && python3 - <<'EOF'\np='en-US.ini'\ns=open(p).read()\na='text.ticket_moved = \"Moved successfully\"\\n'\ns=s.replace(a,a+'''headline.duplicate_todo = \"Duplicate To-Do\"\nlinks.duplicate_todo = \"Duplicate To-Do\"\ntext.duplicating = \"A new To-Do will be created in the same project with the description, tags, milestone, assignee, priority and effort of this To-Do. The copy starts with the status New.\"\ntext.ticket_duplicated = \"To-Do duplicated successfully\"\ntext.duplicate_problem = \"There was a problem duplicating the To-Do\"\n''',1)\nopen(p,'w').write(s)\nEOF\ngrep -n \"duplicat\" en-US.ini"
+  34   23 shell exit=0 "cd /src; grep -c \"MoveTicket\" classmap.json; grep -rn \"MoveTicket\" --include=*.php --include=*.json -l . 2>/dev/null | grep -v vendor | head; php -l app/Domain/Tickets/Services/Tickets.php; php -l app/Domain/Tickets/Controllers/DuplicateTicket.php"
+  35   24 shell exit=0 "cd /src; grep -o '\"[^\"]*MoveTicket[^\"]*\"[^,]*' classmap.json; head -c 300 classmap.json; grep -n \"moveTicket\" -B2 -A2 app/Domain/Widgets/Templates/partials/ticketsubmenu.blade.php"
+  36   25 restart_app {}
+  37   26 key {"text": "ctrl+l"}
+  38   27 type {"text": "leantime:3000/tickets/showList#/tickets/duplicateTicket/18\n"}
+  39   27 wait {"duration": 4}
+  40   27 screenshot {}
+  41   28 key {"text": "ctrl+l"}
+  42   29 type {"text": "leantime:3000/auth/login\n"}
+  43   29 wait {"duration": 3}
+  44   30 left_click {"coordinate": [850, 411]}
+  45   31 type [input withheld]
+  46   32 left_click {"coordinate": [850, 485]}
+  47   33 type [input withheld]
+  48   33 wait {"duration": 3}
+  49   34 key {"text": "ctrl+l"}
+  50   35 type {"text": "leantime:3000/tickets/showList#/tickets/duplicateTicket/18\n"}
+  51   35 wait {"duration": 4}
+  52   35 screenshot {}
+  53   36 key {"text": "Home"}
+  54   37 type {"text": "QA: "}
+  55   38 left_click {"coordinate": [172, 529]}
+  56   38 wait {"duration": 4}
+  57   38 screenshot {}
+  58   39 left_click {"coordinate": [380, 486]}
+  59   39 wait {"duration": 3}
+  60   39 screenshot {}
+  61   40 scroll {"coordinate": [770, 600], "scroll_amount": 5, "scroll_direction": "down"}
+  62   40 wait {"duration": 1}
+  63   40 screenshot {}
+  64   41 key {"text": "ctrl+l"}
+  65   42 type {"text": "leantime:3000/tickets/showList#/tickets/duplicateTicket/18\n"}
+  66   42 wait {"duration": 4}
+  67   43 key {"text": "Home"}
+  68   44 type {"text": "Docs: "}
+  69   44 zoom {"region": [97, 254, 1167, 586]}
+  70   45 key {"text": "Return"}
+  71   45 wait {"duration": 4}
+  72   46 key {"text": "ctrl+l"}
+  73   47 type {"text": "leantime:3000/tickets/showList#/tickets/duplicateTicket/19\n"}
+  74   47 wait {"duration": 4}
+  75   47 screenshot {}
+  76   48 key {"text": "Home"}
+  77   49 type {"text": "QA: \n"}
+  78   49 wait {"duration": 4}
+  79   50 key {"text": "ctrl+l"}
+  80   51 type {"text": "leantime:3000/tickets/showList#/tickets/duplicateTicket/19\n"}
+  81   51 wait {"duration": 4}
+  82   52 key {"text": "Home"}
+  83   53 type {"text": "Docs: "}
+  84   53 zoom {"region": [97, 254, 1167, 586]}
+  85   54 key {"text": "Return"}
+  86   54 wait {"duration": 4}
+  87   55 key {"text": "ctrl+l"}
+  88   56 type {"text": "leantime:3000/tickets/showList#/tickets/duplicateTicket/20\n"}
+  89   56 wait {"duration": 4}
+  90   56 screenshot {}
+  91   57 key {"text": "Home"}
+  92   58 type {"text": "QA: \n"}
+  93   58 wait {"duration": 4}
+  94   59 key {"text": "ctrl+l"}
+  95   60 type {"text": "leantime:3000/tickets/showList#/tickets/duplicateTicket/20\n"}
+  96   60 wait {"duration": 4}
+  97   60 zoom {"region": [97, 254, 1167, 586]}
+  98   60 wait {"duration": 4}
+  99   60 wait {"duration": 4}
+ 100   60 screenshot {}

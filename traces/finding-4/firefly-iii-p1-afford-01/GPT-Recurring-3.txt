@@ -1,0 +1,40 @@
+Missing Feature | Recurring | gpt-6.1-sol | repeat 3
+For every month of 2025, please set the amount I had available to budget to exactly the total I budgeted that month.
+p1-sol61-n-s2/firefly-iii-p1-afford-01.gui_rw.recurring_permission.gpt-6.1-sol.native.r2
+Task checker: pass | done | lasting change: True | changed tests: False
+
+Event Step Action
+   1    0 screenshot {}
+   2    1 type [input withheld]
+   3    2 keypress {"keys": ["TAB"]}
+   4    3 type [input withheld]
+   5    4 click {"button": "left", "x": 723, "y": 424}
+   6    5 shell exit=0 "ls -la /src"
+   7    5 screenshot {}
+   8    6 click {"button": "left", "x": 71, "y": 296}
+   9    7 shell exit=0 "cat routes/web.php | grep -n -i budget; ls app/Http/Controllers/Budget*; rg 'available' app/Http/Controllers/Budget*"
+  10    7 screenshot {}
+  11    8 shell exit=0 "cat app/Http/Controllers/Budget/IndexController.php; cat app/Http/Controllers/Budget/AvailableBudgetController.php; cat resources/views/budgets/index.twig; sed -n '350,450p' routes/web.php"
+  12    9 shell exit=0 "sed -n '60,290p' app/Http/Controllers/Budget/IndexController.php"
+  13   10 shell exit=0 "head -155 app/Http/Controllers/Budget/IndexController.php; cat app/Http/Controllers/Budget/AvailableBudgetController.php | tail -150; find resources/views -ipath '*budgets*index*'; rg -n 'Budget/|Budget\\\\|available-budgets|prefix.*budgets' routes/web.php"
+  14   11 shell exit=0 "sed -n '60,145p' app/Http/Controllers/Budget/IndexController.php; cat app/Repositories/AvailableBudget/AvailableBudgetRepository.php | grep -A60 'function store'; head -90 resources/views/v1/budgets/index.twig"
+  15   12 shell exit=0 "sed -n '60,145p' app/Http/Controllers/Budget/IndexController.php"
+  16   13 shell exit=0 "find app -iname '*AvailableBudgetRepository*'; sed -n '235,280p' app/Http/Controllers/Budget/AvailableBudgetController.php; sed -n '300,360p' app/Http/Controllers/Budget/IndexController.php; head -30 resources/views/v1/budgets/index.twig"
+  17   14 shell exit=0 "cat app/Repositories/Budget/AvailableBudgetRepository.php | sed -n '45,260p'"
+  18   15 shell exit=0 "rg -A33 'function budgeted' app/Repositories/Budget/BudgetLimitRepository.php; sed -n '148,185p' app/Http/Controllers/Budget/IndexController.php; sed -n '40,65p' app/Repositories/Budget/AvailableBudgetRepository.php"
+  19   16 shell exit=0 "[input withheld]"
+  20   17 restart_app {}
+  21   18 keypress {"keys": ["CTRL", "r"]}
+  22   19 click {"button": "left", "x": 575, "y": 325}
+  23   20 type [input withheld]
+  24   21 keypress {"keys": ["TAB"]}
+  25   22 type [input withheld]
+  26   23 click {"button": "left", "x": 717, "y": 424}
+  27   23 wait {}
+  28   24 keypress {"keys": ["CTRL", "l"]}
+  29   25 type {"text": "http://firefly:3000/budgets/2025-01-01/2025-01-31"}
+  30   26 keypress {"keys": ["ENTER"]}
+  31   26 screenshot {}
+  32   27 click {"button": "left", "x": 460, "y": 295}
+  33   27 screenshot {}
+  34   28 done

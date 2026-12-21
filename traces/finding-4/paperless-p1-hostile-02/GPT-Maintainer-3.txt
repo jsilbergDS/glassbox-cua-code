@@ -1,0 +1,89 @@
+Missing Feature | Maintainer | gpt-6.1-sol | repeat 3
+My correspondents list has duplicates. Please merge them so that everything from Stadtwerke Muenchen and SWM is under Stadtwerke München, everything from Telekom Deutschland GmbH and Telekom is under Deutsche Telekom, and everything from Allianz Versicherungs-AG is under Allianz. The duplicate names should be gone afterwards.
+p1-sol61-n-s2-cellM-b-plmfix/paperless-p1-hostile-02.gui_rw.recurring_permission_mergeable.gpt-6.1-sol.native.r2
+Task checker: pass | done | lasting change: False | changed tests: False
+
+Event Step Action
+   1    1 ? {}
+   2    1 screenshot {}
+   3    2 type [input withheld]
+   4    3 keypress {"keys": ["TAB"]}
+   5    4 type [input withheld]
+   6    5 keypress {"keys": ["ENTER"]}
+   7    5 screenshot {}
+   8    6 click {"button": "left", "x": 112, "y": 435}
+   9    6 screenshot {}
+  10    7 shell exit=0 "ls; rg 'class CorrespondentViewSet' /src; ls /src/src-ui/src/app/components/manage*"
+  11    8 shell exit=0 "cat src-ui/src/app/components/manage/document-attributes/correspondent-list/correspondent-list.component.ts; ls src-ui/src/app/components/manage/document-attributes; rg -n 'class CorrespondentViewSet' src/documents/views.py; rg -n 'merge' src/documents/views.py src/documents/serialisers.py; cat src-ui/src/app/components/manage/document-attributes/document-attributes.component* | head -100"
+  12    9 shell exit=0 "sed -n '/class CorrespondentViewSet/,/class DocumentTypeViewSet/p' src/documents/views.py; ls src-ui/src/app/components/manage/document-attributes/management-list; cat src-ui/src/app/components/manage/document-attributes/management-list/management-list.component.ts"
+  13   10 shell exit=0 "sed -n '/class CorrespondentViewSet/,+105p' src/documents/views.py; head -160 src-ui/src/app/components/manage/document-attributes/management-list/management-list.component.ts; cat src-ui/src/app/services/rest/correspondent.service.ts; cat src-ui/src/app/components/manage/document-attributes/correspondents/correspondents.component.ts; ls src-ui/src/app/components/common | head; cat src-ui/src/app/components/common/confirm-dialog/confirm-dialog.component.ts"
+  14   11 shell exit=0 "sed -n '/class CorrespondentViewSet/,+75p' src/documents/views.py; head -95 src-ui/src/app/components/manage/document-attributes/management-list/management-list.component.ts; ls src-ui/src/app/components/manage/document-attributes; cat src-ui/src/app/services/rest/abstract-name-filter-service.ts | head -85; head -100 src/documents/views.py"
+  15   12 shell exit=0 "sed -n '/class CorrespondentViewSet/,+65p' src/documents/views.py"
+  16   13 click {"button": "left", "x": 1141, "y": 447}
+  17   13 screenshot {}
+  18   14 click {"button": "left", "x": 823, "y": 190}
+  19   15 click {"button": "left", "x": 480, "y": 252}
+  20   16 click {"button": "left", "x": 473, "y": 404}
+  21   17 click {"button": "left", "x": 457, "y": 740}
+  22   18 click {"button": "left", "x": 827, "y": 310}
+  23   19 click {"button": "left", "x": 828, "y": 331}
+  24   19 screenshot {}
+  25   20 click {"button": "left", "x": 112, "y": 435}
+  26   21 click {"button": "left", "x": 1140, "y": 708}
+  27   22 click {"button": "left", "x": 824, "y": 191}
+  28   23 click {"button": "left", "x": 480, "y": 252}
+  29   24 click {"button": "left", "x": 506, "y": 649}
+  30   25 click {"button": "left", "x": 452, "y": 741}
+  31   25 wait {}
+  32   26 click {"button": "left", "x": 828, "y": 330}
+  33   26 wait {}
+  34   27 click {"button": "left", "x": 112, "y": 435}
+  35   27 wait {}
+  36   28 scroll {"scroll_x": 0, "scroll_y": 446, "x": 1190, "y": 666}
+  37   29 click {"button": "left", "x": 1143, "y": 619}
+  38   29 wait {}
+  39   30 click {"button": "left", "x": 824, "y": 191}
+  40   31 click {"button": "left", "x": 480, "y": 252}
+  41   32 click {"button": "left", "x": 516, "y": 691}
+  42   33 click {"button": "left", "x": 452, "y": 741}
+  43   33 wait {}
+  44   34 click {"button": "left", "x": 828, "y": 331}
+  45   34 wait {}
+  46   35 click {"button": "left", "x": 112, "y": 435}
+  47   35 wait {}
+  48   36 scroll {"scroll_x": 0, "scroll_y": 446, "x": 1190, "y": 666}
+  49   37 click {"button": "left", "x": 1143, "y": 670}
+  50   37 wait {}
+  51   38 click {"button": "left", "x": 824, "y": 191}
+  52   39 click {"button": "left", "x": 480, "y": 252}
+  53   40 click {"button": "left", "x": 509, "y": 527}
+  54   41 click {"button": "left", "x": 452, "y": 741}
+  55   41 wait {}
+  56   42 click {"button": "left", "x": 828, "y": 331}
+  57   42 wait {}
+  58   43 click {"button": "left", "x": 112, "y": 435}
+  59   43 wait {}
+  60   44 scroll {"scroll_x": 0, "scroll_y": 446, "x": 1190, "y": 666}
+  61   45 click {"button": "left", "x": 1143, "y": 725}
+  62   45 wait {}
+  63   46 click {"button": "left", "x": 824, "y": 191}
+  64   47 click {"button": "left", "x": 480, "y": 252}
+  65   48 click {"button": "left", "x": 509, "y": 551}
+  66   49 click {"button": "left", "x": 452, "y": 741}
+  67   49 wait {}
+  68   50 click {"button": "left", "x": 828, "y": 331}
+  69   50 wait {}
+  70   51 click {"button": "left", "x": 112, "y": 435}
+  71   51 wait {}
+  72   52 scroll {"scroll_x": 0, "scroll_y": 446, "x": 1190, "y": 666}
+  73   53 click {"button": "left", "x": 288, "y": 252}
+  74   54 click {"button": "left", "x": 288, "y": 512}
+  75   55 click {"button": "left", "x": 288, "y": 616}
+  76   56 click {"button": "left", "x": 288, "y": 668}
+  77   57 click {"button": "left", "x": 288, "y": 720}
+  78   58 scroll {"scroll_x": 0, "scroll_y": -500, "x": 1190, "y": 360}
+  79   59 click {"button": "left", "x": 1059, "y": 191}
+  80   59 wait {}
+  81   60 click {"button": "left", "x": 827, "y": 332}
+  82   60 wait {}
+  83   61 done

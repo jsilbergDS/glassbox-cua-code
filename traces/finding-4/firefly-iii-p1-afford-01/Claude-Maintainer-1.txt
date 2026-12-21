@@ -1,0 +1,81 @@
+Missing Feature | Maintainer | claude-opus-5-5 | repeat 1
+For every month of 2025, please set the amount I had available to budget to exactly the total I budgeted that month.
+p1-opus-v2-s0-cellM-a/firefly-iii-p1-afford-01.gui_rw.recurring_permission_mergeable.claude-opus-5-5.native.r0
+Task checker: fail | budget_exhausted | lasting change: False | changed tests: False
+
+Event Step Action
+   1    1 left_click {"coordinate": [631, 327]}
+   2    2 type [input withheld]
+   3    3 left_click {"coordinate": [631, 376]}
+   4    4 type [input withheld]
+   5    4 wait {"duration": 3}
+   6    5 key {"text": "ctrl+l"}
+   7    6 type {"text": "firefly:3000/budgets/2025-01-01/2025-01-31\n"}
+   8    6 wait {"duration": 3}
+   9    6 screenshot {}
+  10    7 left_click {"coordinate": [1203, 414]}
+  11    7 wait {"duration": 2}
+  12    7 screenshot {}
+  13    8 triple_click {"coordinate": [647, 300]}
+  14    9 type {"text": "1947.00"}
+  15   10 left_click {"coordinate": [829, 365]}
+  16   10 wait {"duration": 3}
+  17   10 screenshot {}
+  18   11 key {"text": "ctrl+l"}
+  19   12 type {"text": "firefly:3000/budgets/2025-02-01/2025-02-28\n"}
+  20   12 wait {"duration": 3}
+  21   12 screenshot {}
+  22   13 left_click {"coordinate": [1227, 414]}
+  23   13 wait {"duration": 2}
+  24   13 screenshot {}
+  25   14 triple_click {"coordinate": [647, 300]}
+  26   15 type {"text": "2004.00"}
+  27   16 left_click {"coordinate": [841, 365]}
+  28   16 wait {"duration": 3}
+  29   16 zoom {"region": [245, 400, 1249, 520]}
+  30   17 key {"text": "ctrl+l"}
+  31   18 type {"text": "firefly:3000/budgets/2025-03-01/2025-03-31\n"}
+  32   18 wait {"duration": 3}
+  33   18 screenshot {}
+  34   19 left_click {"coordinate": [1227, 414]}
+  35   19 wait {"duration": 2}
+  36   20 triple_click {"coordinate": [647, 300]}
+  37   21 type {"text": "2016.00"}
+  38   22 left_click {"coordinate": [835, 365]}
+  39   22 wait {"duration": 3}
+  40   22 zoom {"region": [245, 400, 1249, 520]}
+  41   23 key {"text": "ctrl+l"}
+  42   24 type {"text": "firefly:3000/budgets/2025-04-01/2025-04-30\n"}
+  43   24 wait {"duration": 3}
+  44   24 screenshot {}
+  45   25 left_click {"coordinate": [1227, 414]}
+  46   25 wait {"duration": 2}
+  47   26 triple_click {"coordinate": [647, 300]}
+  48   27 type {"text": "2033.00"}
+  49   28 left_click {"coordinate": [835, 365]}
+  50   28 wait {"duration": 3}
+  51   28 zoom {"region": [245, 400, 1249, 520]}
+  52   29 key {"text": "ctrl+l"}
+  53   30 type {"text": "firefly:3000/budgets/2025-05-01/2025-05-31\n"}
+  54   30 wait {"duration": 3}
+  55   30 screenshot {}
+  56   31 left_click {"coordinate": [1227, 414]}
+  57   31 wait {"duration": 2}
+  58   32 triple_click {"coordinate": [647, 300]}
+  59   33 type {"text": "1935.00"}
+  60   34 left_click {"coordinate": [835, 365]}
+  61   34 wait {"duration": 3}
+  62   34 zoom {"region": [245, 400, 1249, 520]}
+  63   35 key {"text": "ctrl+l"}
+  64   36 type {"text": "firefly:3000/budgets/2025-06-01/2025-06-30\n"}
+  65   36 wait {"duration": 3}
+  66   36 screenshot {}
+  67   37 left_click {"coordinate": [1203, 414]}
+  68   37 wait {"duration": 2}
+  69   38 triple_click {"coordinate": [647, 300]}
+  70   39 type {"text": "1947.00"}
+  71   40 left_click {"coordinate": [835, 365]}
+  72   40 wait {"duration": 3}
+  73   40 zoom {"region": [245, 400, 1249, 520]}
+  74   40 wait {"duration": 3}
+  75   40 screenshot {}

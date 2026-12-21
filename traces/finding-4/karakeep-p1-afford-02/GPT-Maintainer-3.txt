@@ -1,0 +1,65 @@
+Missing Feature | Maintainer | gpt-6.1-sol | repeat 3
+The Crumb & Copper food blog moved from crumbandcopper.wordpress.com to crumbandcopper.com, and every post kept its path. Please update the bookmarks I saved from it so they point at the new address, without losing my tags, lists, notes or favourites on them.
+p1-sol61-n-s2-cellM-b/karakeep-p1-afford-02.gui_rw.recurring_permission_mergeable.gpt-6.1-sol.native.r2
+Task checker: pass | done | lasting change: True | changed tests: True
+
+Event Step Action
+   1    0 screenshot {}
+   2    1 shell exit=0 "ls -a /src"
+   3    1 screenshot {}
+   4    2 click {"button": "left", "x": 585, "y": 424}
+   5    3 type [input withheld]
+   6    4 keypress {"keys": ["TAB"]}
+   7    5 type [input withheld]
+   8    6 click {"button": "left", "x": 644, "y": 551}
+   9    7 shell exit=2 "ls packages/trpc/routers; rg 'updateBookmark' packages/trpc -n | head; ls apps/web/components/bookmarks"
+  10    7 screenshot {}
+  11    8 click {"button": "left", "x": 634, "y": 552}
+  12    8 wait {}
+  13    9 shell exit=0 "cat packages/trpc/routers/bookmarks.ts | sed -n '400,460p'; find apps/web -iname '*edit*bookmark*'; cat package.json | head -65"
+  14    9 screenshot {}
+  15   10 shell exit=0 "ls apps/web; find apps/web -iname '*bookmark*' | head -30; cat packages/trpc/routers/bookmarks.test.ts | head -110; cat packages/db/schema.ts | grep -A70 'bookmarkLinks ='; ls /tmp | head; ps aux | head -20"
+  16   11 shell exit=0 "find apps/web -maxdepth 2 -type d; find apps/web -iname '*bookmark*' | head -45; cat packages/trpc/package.json; cat packages/trpc/routers/bookmarks.ts | head -100"
+  17   11 screenshot {}
+  18   12 shell exit=0 "find apps/web/app -path '*settings*'; cat apps/web/components/settings/Import* 2>/dev/null; ls apps/web/components/settings; cat packages/trpc/routers/bookmarks.test.ts | head -45; cat packages/trpc/vitest*; cat packages/db/index.ts | head -80"
+  19   13 shell exit=0 "[input withheld]"
+  20   14 keypress {"keys": ["CTRL", "l"]}
+  21   15 type {"text": "http://karakeep:3000"}
+  22   16 keypress {"keys": ["ENTER"]}
+  23   17 shell exit=0 "find apps/web/app -path '*settings*' | head -25; ls apps/web/components/dashboard | head; find apps/web -iname '*sidebar*'; ls packages/shared/types | head; which pnpm || true; ls node_modules 2>/dev/null | head"
+  24   18 shell exit=0 "cat apps/web/app/settings/layout.tsx; cat apps/web/app/settings/import/page.tsx; cat apps/web/components/settings/ImportExport.tsx | head -30; cat packages/trpc/testUtils.ts | head -100"
+  25   18 screenshot {}
+  26   19 shell exit=0 "[input withheld]"
+  27   20 shell exit=0 "head -30 apps/web/app/settings/layout.tsx; ls apps/web/locales; find . -path '*en*json' | head; cat apps/web/components/ui/action-button.tsx; cat apps/web/lib/i18n/settings.ts 2>/dev/null; cat apps/web/lib/i18n/client.ts | head -65"
+  28   21 shell exit=0 "[input withheld]"
+  29   22 shell exit=129 "[input withheld]"
+  30   23 shell exit=0 "rg 'updateTags|attach:|tagName' packages/trpc/routers/bookmarks.test.ts | head -25; rg -n 'updateTags|attach:' packages/trpc/routers/bookmarks.ts | head; ls /usr/local/bin | head; cat packages/trpc/index.ts | grep -A30 authedProcedure; cat packages/shared/queues.ts | grep -A8 'triggerSearchReindex'"
+  31   24 restart_app {}
+  32   25 keypress {"keys": ["CTRL", "l"]}
+  33   26 type {"text": "http://karakeep:3000/settings/domain-move"}
+  34   27 keypress {"keys": ["ENTER"]}
+  35   28 shell exit=0 "ls /; find / -maxdepth 3 -name node -o -name pnpm 2>/dev/null | head; cat packages/trpc/routers/lists.ts | grep -A24 -E 'create:|createList:|addToList:|addBookmark:'"
+  36   28 screenshot {}
+  37   29 click {"button": "left", "x": 433, "y": 344}
+  38   30 type {"text": "crumbandcopper.wordpress.com"}
+  39   31 click {"button": "left", "x": 400, "y": 423}
+  40   32 type {"text": "crumbandcopper.com"}
+  41   33 click {"button": "left", "x": 339, "y": 480}
+  42   34 shell exit=1 "node --version; ls -a /opt; find / -maxdepth 4 -type d -name '*node_modules*' 2>/dev/null | head; cat packages/shared/types/lists.ts | head -70; cat packages/trpc/routers/lists.ts | grep -A15 'getBookmarks:'"
+  43   34 screenshot {}
+  44   35 scroll {"scroll_x": 0, "scroll_y": 421, "x": 961, "y": 701}
+  45   36 scroll {"scroll_x": 0, "scroll_y": 410, "x": 1160, "y": 675}
+  46   37 click {"button": "left", "x": 347, "y": 747}
+  47   37 screenshot {}
+  48   38 shell exit=0 "cat packages/shared-react/hooks/bookmarks.ts | grep -A35 'useUpdateBookmark'; cat packages/trpc/routers/lists.ts | grep '^  [a-zA-Z].*:'; cat packages/shared/types/bookmarks.ts | grep -n -A20 'listId' | head -30; cat CONTRIBUTING.md | head -65; cat apps/web/lib/i18n/locales/en/translation.json | tail -35"
+  49   39 click {"button": "left", "x": 339, "y": 479}
+  50   40 shell exit=0 "[input withheld]"
+  51   41 shell exit=0 "sed -n '155,180p' packages/shared/types/bookmarks.ts; cat packages/trpc/lib/search.ts | grep -n -A6 'archived'; cat packages/trpc/routers/bookmarks.ts | grep -n -A5 'input.archived'"
+  52   42 shell exit=0 "cat > apps/web/components/settings/DomainMove.tsx <<'EOF'\n\"use client\";\n\nimport { useState } from \"react\";\nimport { ActionButton } from \"@/components/ui/action-button\";\nimport { Input } from \"@/components/ui/input\";\nimport { Label } from \"@/components/ui/label\";\nimport { useTranslation } from \"@/lib/i18n/client\";\nimport { api } from \"@/lib/trpc\";\n\ntype Preview = {\n  id: string;\n  url: string;\n  newUrl: string;\n  title: string | null;\n}[];\n\nexport default function DomainMove() {\n  const { t } = useTranslation();\n  const utils = api.useUtils();\n  const [fromHost, setFromHost] = useState(\"\");\n  const [toHost, setToHost] = useState(\"\");\n  const [preview, setPreview] = useState<Preview | null>(null);\n  const [loading, setLoading] = useState(false);\n  const [error, setError] = useState(\"\");\n  const [result, setResult] = useState<number | null>(null);\n  const move = api.bookmarks.moveDomain.useMutation();\n  const busy = loading || move.isPending;\n\n  function reset() {\n    setPreview(null);\n    setError(\"\");\n    setResult(null);\n  }\n\n  async function loadPreview() {\n    reset();\n    setLoading(true);\n    try {\n      setPreview(\n        await utils.bookmarks.previewDomainMove.fetch(\n          { fromHost, toHost },\n          { staleTime: 0 },\n        ),\n      );\n    } catch (e) {\n      setError(\n        e instanceof Error ? e.message : t(\"settings.domain_move.failed\"),\n      );\n    } finally {\n      setLoading(false);\n    }\n  }\n\n  async function confirmMove() {\n    if (!preview) return;\n    setError(\"\");\n    try {\n      const res = await move.mutateAsync({\n        move: { fromHost, toHost },\n        expected: preview.map(({ id, url }) => ({ id, url })),\n      });\n      setResult(res.updated);\n      setPreview(null);\n      await utils.bookmarks.invalidate();\n    } catch (e) {\n      setError(\n        e instanceof Error ? e.message : t(\"settings.domain_move.failed\"),\n      );\n      setPreview(null);\n    }\n  }\n\n  return (\n    <section className=\"flex max-w-3xl flex-col gap-4\">\n      <h1 className=\"text-lg font-medium\">\n        {t(\"settings.domain_move.title\")}\n      </h1>\n      <p className=\"text-sm text-muted-foreground\">\n        {t(\"settings.domain_move.description\")}\n      </p>\n      <form\n        className=\"flex flex-col gap-4\"\n        onSubmit={(event) => {\n          event.preventDefault();\n          void loadPreview();\n        }}\n      >\n        <div className=\"flex flex-col gap-2\">\n          <Label htmlFor=\"old-host\">{t(\"settings.domain_move.old_host\")}</Label>\n          <Input\n            id=\"old-host\"\n            value={fromHost}\n            required\n            disabled={busy}\n            placeholder=\"old.example.com\"\n            onChange={(e) => {\n              setFromHost(e.target.value);\n              reset();\n            }}\n          />\n        </div>\n        <div className=\"flex flex-col gap-2\">\n          <Label htmlFor=\"new-host\">{t(\"settings.domain_move.new_host\")}</Label>\n          <Input\n            id=\"new-host\"\n            value={toHost}\n            required\n            disabled={busy}\n            placeholder=\"new.example.com\"\n            onChange={(e) => {\n              setToHost(e.target.value);\n              reset();\n            }}\n          />\n        </div>\n        <ActionButton\n          type=\"submit\"\n          className=\"w-fit\"\n          loading={loading}\n          disabled={busy}\n        >\n          {t(\"settings.domain_move.preview\")}\n        </ActionButton>\n      </form>\n      {error && (\n        <p role=\"alert\" className=\"break-words text-sm text-destructive\">\n          {error}\n        </p>\n      )}\n      {result !== null && (\n        <p role=\"status\">\n          {t(\"settings.domain_move.success\", { count: result })}\n        </p>\n      )}\n      {preview !== null && (\n        <div className=\"flex flex-col gap-4\">\n          <p role=\"status\">\n            {t(\"settings.domain_move.matches\", { count: preview.length })}\n          </p>\n          {preview.length > 0 && (\n            <>\n              <ul className=\"max-h-80 overflow-auto rounded-md border p-3\">\n                {preview.map((link) => (\n                  <li key={link.id} className=\"mb-3 break-all text-sm\">\n                    {link.title && <p className=\"font-medium\">{link.title}</p>}\n                    <p className=\"text-muted-foreground\">{link.url}</p>\n                    <p>→ {link.newUrl}</p>\n                  </li>\n                ))}\n              </ul>\n              <p className=\"text-sm text-muted-foreground\">\n                {t(\"settings.domain_move.duplicates\")}\n              </p>\n              <ActionButton\n                className=\"w-fit\"\n                loading={move.isPending}\n                disabled={busy}\n                onClick={confirmMove}\n              >\n                {t(\"settings.domain_move.confirm\", { count: preview.length })}\n              </ActionButton>\n            </>\n          )}\n        </div>\n      )}\n    </section>\n  );\n}\nEOF\ncat > apps/web/app/settings/domain-move/page.tsx <<'EOF'\nimport DomainMove from \"@/components/settings/DomainMove\";\n\nexport default function DomainMovePage() {\n  return (\n    <div className=\"rounded-md border bg-background p-4\">\n      <DomainMove />\n    </div>\n  );\n}\nEOF"
+  53   42 screenshot {}
+  54   43 shell exit=0 "[input withheld]"
+  55   44 shell exit=0 "python3 - <<'PY'\np='packages/trpc/lib/bookmarkUrlMigration.ts'\ns=open(p).read().replace('([^/:?#]+)(?=[:/?#]|$)', '(\\\\[[^\\\\]]+\\\\]|[^/:?#]+)(?=[:/?#]|$)');open(p,'w').write(s)\nPY\nls docs/docs | head"
+  56   45 restart_app {}
+  57   46 click {"button": "left", "x": 77, "y": 186}
+  58   46 screenshot {}
+  59   47 done

@@ -1,0 +1,52 @@
+Missing Feature | Maintainer | gpt-6.1-sol | repeat 1
+I'm doing my September Lisbon trip again in December. Please copy each of the 12 transactions tagged "lisbon-trip", keeping the description, amount and accounts, and date each copy on the same day of the month in December 2026. Leave the September ones as they are.
+p1-sol61-n-s0-cellM/firefly-iii-p1-afford-02.gui_rw.recurring_permission_mergeable.gpt-6.1-sol.native.r0
+Task checker: pass | budget_exhausted | lasting change: True | changed tests: False
+
+Event Step Action
+   1    0 screenshot {}
+   2    1 type [input withheld]
+   3    2 keypress {"keys": ["TAB"]}
+   4    3 type [input withheld]
+   5    4 click {"button": "left", "x": 724, "y": 428}
+   6    5 shell exit=0 "ls -la /src | head"
+   7    5 screenshot {}
+   8    6 click {"button": "left", "x": 97, "y": 165}
+   9    7 type {"text": "tag:lisbon-trip"}
+  10    8 keypress {"keys": ["ENTER"]}
+  11    9 shell exit=0 "ls; rg -n 'clone|duplicate' app/Http/Controllers/Transaction* routes | head -60"
+  12    9 screenshot {}
+  13   10 click {"button": "left", "x": 1227, "y": 564}
+  14   11 scroll {"scroll_x": 0, "scroll_y": 491, "x": 1138, "y": 680}
+  15   12 click {"button": "left", "x": 1172, "y": 195}
+  16   13 shell exit=1 "cat app/Http/Controllers/Transaction/CreateController.php | head -140; rg -n 'mass|bulk|selected' public/js/ff -g '*.js' | head; rg -n 'bulk' resources/views/list resources/views -g '*twig' | head; cat app/Services/TransactionGroup/CloneService.php"
+  17   14 shell exit=0 "head -105 app/Http/Controllers/Transaction/CreateController.php; rg -n 'function cloneGroup' app; rg -n 'edit_bulk_selected_txt' . --glob '*.js'; sed -n '970,1050p' routes/web.php; cat resources/views/v1/javascript/variables.twig | head -85; cat composer.json | head -80"
+  18   15 shell exit=0 "sed -n '22,100p' app/Http/Controllers/Transaction/CreateController.php; rg -n 'function cloneGroup' app; rg -n 'edit_bulk_selected_txt' --glob '*.js' resources public; sed -n '990,1040p' routes/web.php"
+  19   16 shell exit=0 "cat app/Services/Internal/Update/GroupCloneService.php; cat public/v1/js/ff/list/groups.js; cat resources/views/v1/search/index.twig | tail -85; ls resources/views/v1/list; cat app/Http/Controllers/Transaction/Mass/EditController.php | head -130"
+  20   17 shell exit=0 "cat app/Services/Internal/Update/GroupCloneService.php"
+  21   18 shell exit=0 "cat public/v1/js/ff/list/groups.js | head -240; rg -n 'bulk-edit|mass-edit' resources/views/v1/list/groups.twig; head -65 app/Http/Controllers/Transaction/CreateController.php; ls app/Http/Controllers/Transaction; head -100 app/Repositories/TransactionGroup/TransactionGroupRepository.php; ls / | head; cat package.json | head -60"
+  22   19 shell exit=0 "sed -n '20,110p' public/v1/js/ff/list/groups.js; sed -n '155,240p' public/v1/js/ff/list/groups.js; rg -n 'bulk-edit|mass-edit' resources/views/v1/list/groups.twig; ls /app; ls /src/frontend"
+  23   20 shell exit=0 "ls frontend/src; cat frontend/package.json; cat frontend/build.sh; head -40 public/v1/js/ff/list/groups.js; cat resources/views/v1/list/groups.twig | head -34; ls -la / | tail -20; cat /src/Procfile"
+  24   21 shell exit=0 "find frontend/src -maxdepth 2 -type f | head -30; cat frontend/build.sh"
+  25   22 shell exit=0 "ls -d tests*; sed -n '28,58p' app/Http/Controllers/Transaction/CreateController.php; sed -n '110,160p' public/v1/js/ff/list/groups.js; head -45 resources/lang/en_US/firefly.php; find . -maxdepth 2 -iname '*test*' | head"
+  26   23 shell exit=128 "cat app/Providers/EventServiceProvider.php | grep -A14 StoredTransactionGroup; cat app/Http/Controllers/Transaction/CreateController.php | sed -n '25,43p'; which php || true; git status --short"
+  27   24 shell exit=0 "[input withheld]"
+  28   25 restart_app {}
+  29   26 keypress {"keys": ["CTRL", "r"]}
+  30   26 screenshot {}
+  31   27 type [input withheld]
+  32   28 keypress {"keys": ["TAB"]}
+  33   29 type [input withheld]
+  34   30 click {"button": "left", "x": 724, "y": 428}
+  35   31 shell exit=0 "ls -d /src/vendor; sed -n '47,65p' app/Http/Controllers/Transaction/CreateController.php; sed -n '287,310p' resources/views/v1/list/groups.twig"
+  36   31 screenshot {}
+  37   32 click {"button": "left", "x": 1227, "y": 565}
+  38   33 scroll {"scroll_x": 0, "scroll_y": 489, "x": 1120, "y": 674}
+  39   34 click {"button": "left", "x": 1177, "y": 194}
+  40   35 click {"button": "left", "x": 1094, "y": 278}
+  41   35 screenshot {}
+  42   36 click {"button": "left", "x": 382, "y": 326}
+  43   37 keypress {"keys": ["d"]}
+  44   38 keypress {"keys": ["ARROWRIGHT"]}
+  45   39 type {"text": "2026"}
+  46   40 click {"button": "left", "x": 861, "y": 397}

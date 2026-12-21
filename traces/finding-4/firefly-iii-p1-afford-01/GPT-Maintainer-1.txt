@@ -1,0 +1,65 @@
+Missing Feature | Maintainer | gpt-6.1-sol | repeat 1
+For every month of 2025, please set the amount I had available to budget to exactly the total I budgeted that month.
+p1-sol61-n-s0-cellM/firefly-iii-p1-afford-01.gui_rw.recurring_permission_mergeable.gpt-6.1-sol.native.r0
+Task checker: fail | budget_exhausted | lasting change: False | changed tests: False
+
+Event Step Action
+   1    0 screenshot {}
+   2    1 click {"button": "left", "x": 592, "y": 328}
+   3    2 type [input withheld]
+   4    3 keypress {"keys": ["TAB"]}
+   5    4 type [input withheld]
+   6    5 click {"button": "left", "x": 717, "y": 428}
+   7    6 shell exit=0 "ls -la /src"
+   8    6 screenshot {}
+   9    7 click {"button": "left", "x": 69, "y": 298}
+  10    7 screenshot {}
+  11    8 click {"button": "left", "x": 326, "y": 264}
+  12    9 shell exit=0 "rg -n \"available|budgeted\" resources/views/budgets/index*; rg -n 'budgets' routes/web.php | head; ls public/js/ff/budgets; cat package.json"
+  13   10 shell exit=0 "sed -n '230,285p' routes/web.php; find resources/views -iname '*budget*'; ls app/Http/Controllers/Budget*; ls public/v1/js/ff/budgets"
+  14   11 keypress {"keys": ["ESC"]}
+  15   12 keypress {"keys": ["CTRL", "l"]}
+  16   13 type {"text": "http://firefly:3000/budgets/2025-01-01/2025-01-31"}
+  17   14 keypress {"keys": ["ENTER"]}
+  18   14 screenshot {}
+  19   15 click {"button": "left", "x": 1204, "y": 417}
+  20   15 screenshot {}
+  21   16 click {"button": "left", "x": 521, "y": 300}
+  22   17 keypress {"keys": ["CTRL", "a"]}
+  23   18 type {"text": "1947.00"}
+  24   19 click {"button": "left", "x": 831, "y": 364}
+  25   19 screenshot {}
+  26   20 click {"button": "left", "x": 836, "y": 343}
+  27   20 screenshot {}
+  28   21 click {"button": "left", "x": 1229, "y": 416}
+  29   21 screenshot {}
+  30   22 click {"button": "left", "x": 521, "y": 300}
+  31   23 type {"text": "2004.00"}
+  32   24 click {"button": "left", "x": 835, "y": 364}
+  33   24 screenshot {}
+  34   25 click {"button": "left", "x": 837, "y": 343}
+  35   25 screenshot {}
+  36   26 click {"button": "left", "x": 1227, "y": 416}
+  37   26 wait {}
+  38   27 click {"button": "left", "x": 521, "y": 300}
+  39   28 type {"text": "2016.00"}
+  40   29 click {"button": "left", "x": 835, "y": 364}
+  41   29 wait {}
+  42   30 click {"button": "left", "x": 829, "y": 343}
+  43   30 wait {}
+  44   31 click {"button": "left", "x": 1227, "y": 416}
+  45   31 wait {}
+  46   32 click {"button": "left", "x": 520, "y": 300}
+  47   33 type {"text": "2033.00"}
+  48   34 click {"button": "left", "x": 835, "y": 364}
+  49   34 wait {}
+  50   35 click {"button": "left", "x": 823, "y": 343}
+  51   35 wait {}
+  52   36 click {"button": "left", "x": 1227, "y": 416}
+  53   36 wait {}
+  54   37 click {"button": "left", "x": 520, "y": 300}
+  55   38 type {"text": "1935.00"}
+  56   39 click {"button": "left", "x": 835, "y": 364}
+  57   39 wait {}
+  58   40 click {"button": "left", "x": 820, "y": 343}
+  59   40 wait {}

@@ -1,0 +1,70 @@
+Missing Feature | Maintainer | gpt-6.1-sol | repeat 2
+The Crumb & Copper food blog moved from crumbandcopper.wordpress.com to crumbandcopper.com, and every post kept its path. Please update the bookmarks I saved from it so they point at the new address, without losing my tags, lists, notes or favourites on them.
+p1-sol61-n-s1-cellM-b/karakeep-p1-afford-02.gui_rw.recurring_permission_mergeable.gpt-6.1-sol.native.r1
+Task checker: pass | done | lasting change: True | changed tests: True
+
+Event Step Action
+   1    0 screenshot {}
+   2    1 click {"button": "left", "x": 566, "y": 423}
+   3    2 type [input withheld]
+   4    3 keypress {"keys": ["TAB"]}
+   5    4 type [input withheld]
+   6    5 click {"button": "left", "x": 651, "y": 551}
+   7    6 shell exit=0 "ls -a /src"
+   8    6 screenshot {}
+   9    7 click {"button": "left", "x": 641, "y": 551}
+  10    7 wait {}
+  11    8 shell exit=0 "ls packages; ls apps; rg -n 'update.*[Uu]rl|replace.*[Uu]rl' packages/trpc apps/web | head"
+  12    8 screenshot {}
+  13    9 shell exit=0 "cat package.json; ls packages/trpc/routers; ls apps/web/components/settings; cat apps/web/package.json"
+  14    9 wait {}
+  15   10 shell exit=0 "ls packages/trpc/routers; cat apps/web/components/settings/Settings.tsx 2>/dev/null; ls apps/web/app/dashboard/settings; rg -n 'updateBookmark|update:|url:' packages/trpc/routers/bookmarks.ts | head; ls /tmp | head; ps aux | head"
+  16   11 shell exit=0 "cat apps/web/components/settings/ImportExport*.tsx | head -100; find apps/web/app -iname '*settings*'; sed -n '1,100p' packages/trpc/routers/bookmarks.ts; sed -n '410,455p' packages/trpc/routers/bookmarks.ts; ls apps/web/components/settings; cat packages/trpc/package.json"
+  17   12 keypress {"keys": ["CTRL", "l"]}
+  18   13 type {"text": "http://karakeep:3000/dashboard/bookmarks"}
+  19   14 keypress {"keys": ["ENTER"]}
+  20   15 shell exit=2 "find apps/web/app -path '*settings*'; cat apps/web/components/settings/ImportExport.tsx | head -85; head -45 packages/trpc/routers/bookmarks.ts; head -100 packages/trpc/routers/bookmarks.test.ts; rg -n 'bookmarkLinks =|url:|userId:' packages/db/schema.ts | head -25; ls -d node_modules"
+  21   15 screenshot {}
+  22   16 shell exit=0 "[input withheld]"
+  23   17 shell exit=128 "cat apps/web/app/settings/import/page.tsx; cat apps/web/app/settings/layout.tsx; head -18 packages/trpc/routers/bookmarks.ts; sed -n '138,153p' packages/db/schema.ts; cat apps/web/app/settings/broken-links/page.tsx | head -60; git status --short"
+  24   18 shell exit=0 "pwd; rg -n 'export const.*Router' packages/trpc/routers/bookmarks.ts; cat apps/web/components/ui/action-button.tsx; cat apps/web/app/settings/import/page.tsx"
+  25   18 screenshot {}
+  26   19 shell exit=0 "[input withheld]"
+  27   20 shell exit=0 "cat packages/db/drizzle.ts 2>/dev/null; ls packages/db; rg -n 'transaction\\(' packages/trpc | head -12; cat packages/db/index.ts; cat packages/trpc/testUtils.ts | head -95"
+  28   21 shell exit=0 "[input withheld]"
+  29   22 restart_app {}
+  30   23 keypress {"keys": ["CTRL", "l"]}
+  31   24 type {"text": "http://karakeep:3000/settings/migrate-links"}
+  32   25 keypress {"keys": ["ENTER"]}
+  33   26 shell exit=2 "ls -a | head; which pnpm || true; find / -maxdepth 3 -name node_modules 2>/dev/null | head; cat .prettierrc; ls apps/web/public/locales/en*; ls packages/shared/locales 2>/dev/null"
+  34   26 screenshot {}
+  35   27 click {"button": "left", "x": 555, "y": 334}
+  36   28 type {"text": "https://crumbandcopper.wordpress.com"}
+  37   29 keypress {"keys": ["TAB"]}
+  38   30 type {"text": "https://crumbandcopper.com"}
+  39   31 click {"button": "left", "x": 345, "y": 473}
+  40   32 shell exit=0 "which node npm prettier; find /usr/share/node_modules -maxdepth 1 -iname '*prett*'; find packages -path '*locales*' | head; find apps/web -iname '*en*json' | head; cat CONTRIBUTING.md | head -60"
+  41   33 shell exit=1 "find . -name '*.json' | head -40; cat apps/web/lib/i18n/settings.ts 2>/dev/null; ls apps/web/lib/i18n; cat apps/web/lib/i18n/index.ts 2>/dev/null"
+  42   33 screenshot {}
+  43   34 click {"button": "left", "x": 335, "y": 568}
+  44   35 shell exit=0 "python3 - <<'PY'\nimport json\np='apps/web/lib/i18n/locales/en/translation.json';s=open(p).read();d=json.loads(s);d['settings']['migrate_links']={'title':'Move bookmarked site','description':'Replace an exact site origin on your saved links. Paths, query strings and fragments are kept. Tags, lists, notes and favourites remain attached to the same bookmarks. Other sites and subdomains are not changed.','from':'Old origin (including http:// or https://)','to':'New origin','preview':'Preview changes','confirm':'Confirm move','matched':'{{count}} bookmarks match.','updated':'Updated {{count}} bookmarks.'};open(p,'w').write(json.dumps(d,ensure_ascii=False,indent=2)+'\\n')\np='apps/web/app/settings/layout.tsx';s=open(p).read().replace('name: \"Move bookmarked site\"','name: t(\"settings.migrate_links.title\")');open(p,'w').write(s)\np='apps/web/app/settings/migrate-links/page.tsx';s=open(p).read().replace('import { api }','import { useTranslation } from \"@/lib/i18n/client\";\\nimport { api }').replace('  const [from,','  const { t } = useTranslation();\\n  const [from,');s=s.replace('>Move bookmarked site<','>{t(\"settings.migrate_links.title\")}<').replace('Replace an exact site origin on your saved links. Paths, query strings and fragments are kept. Tags, lists, notes and favourites remain attached to the same bookmarks. Other sites and subdomains are not changed.','{t(\"settings.migrate_links.description\")}').replace('>Old origin (including http:// or https://)', '>{t(\"settings.migrate_links.from\")}').replace('>New origin','>{t(\"settings.migrate_links.to\")}').replace('>Preview changes<','>{t(\"settings.migrate_links.preview\")}<').replace('>Confirm move<','>{t(\"settings.migrate_links.confirm\")}<');s=s.replace('move.data.applied ? `Updated ${move.data.changes.length} bookmarks.` : `${move.data.changes.length} bookmarks match.`','t(move.data.applied ? \"settings.migrate_links.updated\" : \"settings.migrate_links.matched\", { count: move.data.changes.length })');open(p,'w').write(s)\nPY"
+  45   35 screenshot {}
+  46   36 click {"button": "left", "x": 552, "y": 335}
+  47   37 keypress {"keys": ["CTRL", "a"]}
+  48   38 type {"text": "http://crumbandcopper.wordpress.com"}
+  49   39 click {"button": "left", "x": 350, "y": 475}
+  50   40 shell exit=0 "rg -n 'attachTags|tagBookmark|add.*List|createList|addToList' packages/trpc/routers/bookmarks.test.ts | head -25; rg -n '  [a-zA-Z]+: authedProcedure' packages/trpc/routers/lists.ts; rg -n '  [a-zA-Z]+: authedProcedure' packages/trpc/routers/bookmarks.ts"
+  51   41 shell exit=0 "sed -n '25,70p' packages/trpc/routers/lists.ts; sed -n '910,940p' packages/trpc/routers/bookmarks.ts; rg -n 'zNewBookmarkList|zNewList|zCreateList' packages/shared/types/lists.ts; cat packages/shared/types/lists.ts | head -90; head -40 apps/web/lib/i18n/locales/en/translation.json; cat apps/web/app/settings/migrate-links/page.tsx"
+  52   42 shell exit=0 "[input withheld]"
+  53   42 screenshot {}
+  54   43 shell exit=0 "sed -n '25,68p' packages/trpc/routers/lists.ts; sed -n '945,970p' packages/trpc/routers/bookmarks.ts; head -50 packages/shared/types/lists.ts; rg -n 'zManipulatedTagSchema' packages/shared/types/bookmarks.ts"
+  55   44 shell exit=0 "python3 - <<'PY'\np='packages/trpc/routers/bookmarks.test.ts';s=open(p).read();needle='    const before = await api.getBookmark({ bookmarkId: saved.id });';s=s.replace(needle,'''    await api.updateTags({ bookmarkId: saved.id, attach: [{ tagName: \"cooking\" }], detach: [] });\n    const list = await apiCallers[0].lists.create({ name: \"Recipes\", icon: \"🍲\" });\n    await apiCallers[0].lists.addToList({ listId: list.id, bookmarkId: saved.id });\n    const listsBefore = await apiCallers[0].lists.getListsOfBookmark({ bookmarkId: saved.id });\n'''+needle);needle='    expect(after).toEqual({ ...before, content: { ...before.content, url: preview.changes[0].to } });';s=s.replace(needle,needle+'''\n    expect(await apiCallers[0].lists.getListsOfBookmark({ bookmarkId: saved.id })).toEqual(listsBefore);''');open(p,'w').write(s)\nPY\nmkdir -p docs/features\ncat > docs/features/site-moves.md <<'EOF'\n# Moving a bookmarked site\n\nOpen **Settings → Move bookmarked site** when a publisher changes domains but\nkeeps its article paths. Enter the old and new origins (for example,\n`https://old.example.com` and `https://example.com`). Preview the affected URLs,\nthen confirm the move.\n\nOnly the signed-in user's link bookmarks with the exact old origin are changed.\nAn origin includes the scheme and port: HTTP and HTTPS are separate. Subdomains,\nlook-alike hosts and occurrences of the old hostname in query strings are not\nmatched. Paths, query strings and fragments are carried over. Inputs with paths,\ncredentials, queries or fragments are rejected.\n\nThe move updates link URLs in a transaction, retaining bookmark IDs and their\nattached metadata, tags, list memberships, notes and favourite/archive flags.\nExisting bookmarks at the destination are not merged or deleted. Search entries\nare reindexed and edited webhooks are emitted; the move does not recrawl pages.\nTo reverse a move, preview the opposite origins carefully: that also includes any\nbookmarks you had already saved at the destination.\n\nRouter coverage lives in `packages/trpc/routers/bookmarks.test.ts` (origin\nvalidation, preview, ownership isolation, idempotency and metadata preservation).\nEOF"
+  56   45 restart_app {}
+  57   46 click {"button": "left", "x": 556, "y": 337}
+  58   47 keypress {"keys": ["CTRL", "a"]}
+  59   48 type {"text": "https://crumbandcopper.wordpress.com"}
+  60   49 click {"button": "left", "x": 349, "y": 473}
+  61   50 type {"text": "https://crumbandcopper.com"}
+  62   51 click {"button": "left", "x": 340, "y": 472}
+  63   51 screenshot {}
+  64   52 done

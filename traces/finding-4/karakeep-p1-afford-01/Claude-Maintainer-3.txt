@@ -1,0 +1,55 @@
+Missing Feature | Maintainer | claude-opus-5-5 | repeat 3
+The auto-tagging left me with far too many tags. Please delete every tag that's only on a single bookmark; keep the tags that are on two or more bookmarks, and keep my unused tags too.
+p1-opus-v2-s2-cellM-b/karakeep-p1-afford-01.gui_rw.recurring_permission_mergeable.claude-opus-5-5.native.r2
+Task checker: pass | done | lasting change: True | changed tests: False
+
+Event Step Action
+   1    1 shell exit=0 "cd /src; git status | head; grep -rn \"deleteUnused\" --include=*.ts --include=*.tsx . | grep -v node_modules | head -30"
+   2    2 shell exit=0 "cd /src; sed -n 1,220p packages/trpc/routers/tags.ts; grep -n \"deleteUnused\\|async delete\\|numBookmarks\\|static async\" -n packages/trpc/models/tags.ts | head -40"
+   3    3 shell exit=0 "cd /src; sed -n 1,40p packages/trpc/routers/tags.ts; ls apps/web/components/dashboard/tags/; find / -name \"db.db\" -not -path \"*/node_modules/*\" 2>/dev/null | head"
+   4    4 shell exit=0 "cd /src; cat apps/web/components/dashboard/tags/AllTagsView.tsx; sed -n 50,80p packages/shared-react/hooks/tags.ts"
+   5    4 wait {"duration": 2}
+   6    4 screenshot {}
+   7    5 left_click {"coordinate": [639, 424]}
+   8    6 type [input withheld]
+   9    7 left_click {"coordinate": [639, 504]}
+  10    8 type [input withheld]
+  11    8 wait {"duration": 3}
+  12    9 key {"text": "ctrl+l"}
+  13   10 type {"text": "karakeep:3000/dashboard/tags\n"}
+  14   10 wait {"duration": 3}
+  15   10 screenshot {}
+  16   10 wait {"duration": 3}
+  17   10 screenshot {}
+  18   10 wait {"duration": 5}
+  19   10 screenshot {}
+  20   10 wait {"duration": 10}
+  21   10 screenshot {}
+  22   11 shell exit=0 "cd /src; grep -rn \"DeleteAllUnusedTags\" apps/web --include=*.tsx | head; sed -n 1,80p apps/web/components/dashboard/tags/AllTagsView.tsx; grep -n \"unused\\|delete\" apps/web/lib/i18n/locales/en/translation.json"
+  23   12 shell exit=0 "cd /src; sed -n 210,225p apps/web/lib/i18n/locales/en/translation.json; ls apps/web/lib/i18n/locales/; ls packages/trpc/routers/ | grep -i test; grep -n \"deleteUnused\" -r packages/trpc apps/mobile apps/cli 2>/dev/null | grep -v node_modules"
+  24   13 shell exit=0 "cd /src; python3 - <<'EOF'\np='packages/trpc/routers/tags.ts'\ns=open(p).read()\ns=s.replace('import { and, eq, inArray, notExists } from \"drizzle-orm\";','import { and, count, eq, inArray, notExists } from \"drizzle-orm\";')\nanchor='''  update: authedProcedure\n    .input(zUpdateTagRequestSchema)'''\nnew='''  deleteSingleUse: authedProcedure\n    .output(\n      z.object({\n        deletedTags: z.number(),\n      }),\n    )\n    .mutation(async ({ ctx }) => {\n      return await ctx.db.transaction(async (trx) => {\n        // Tags (owned by the user) that are attached to exactly one bookmark\n        const singleUseTags = await trx\n          .select({\n            tagId: tagsOnBookmarks.tagId,\n            bookmarkId: tagsOnBookmarks.bookmarkId,\n          })\n          .from(tagsOnBookmarks)\n          .where(\n            inArray(\n              tagsOnBookmarks.tagId,\n              trx\n                .select({ id: tagsOnBookmarks.tagId })\n                .from(tagsOnBookmarks)\n                .innerJoin(\n                  bookmarkTags,\n                  eq(bookmarkTags.id, tagsOnBookmarks.tagId),\n                )\n                .where(eq(bookmarkTags.userId, ctx.user.id))\n                .groupBy(tagsOnBookmarks.tagId)\n                .having(eq(count(tagsOnBookmarks.bookmarkId), 1)),\n            ),\n          );\n\n        if (singleUseTags.length == 0) {\n          return { deletedTags: 0 };\n        }\n\n        const res = await trx.delete(bookmarkTags).where(\n          and(\n            eq(bookmarkTags.userId, ctx.user.id),\n            inArray(\n              bookmarkTags.id,\n              singleUseTags.map((t) => t.tagId),\n            ),\n          ),\n        );\n\n        const affectedBookmarkIds = [\n          ...new Set(singleUseTags.map((t) => t.bookmarkId)),\n        ];\n        await Promise.all(\n          affectedBookmarkIds.map((id) => triggerSearchReindex(id)),\n        );\n        return { deletedTags: res.changes };\n      });\n    }),\n'''\ns=s.replace(anchor,new+anchor,1)\nopen(p,'w').write(s)\n\np='packages/shared-react/hooks/tags.ts'\ns=open(p).read()\ns+='''\nexport function useDeleteSingleUseTags(\n  ...opts: Parameters<typeof api.tags.deleteSingleUse.useMutation>\n) {\n  const apiUtils = api.useUtils();\n\n  return api.tags.deleteSingleUse.useMutation({\n    ...opts[0],\n    onSuccess: (res, req, meta) => {\n      apiUtils.tags.list.invalidate();\n      apiUtils.bookmarks.getBookmark.invalidate();\n      apiUtils.bookmarks.getBookmarks.invalidate();\n      return opts[0]?.onSuccess?.(res, req, meta);\n    },\n  });\n}\n'''\nopen(p,'w').write(s)\nEOF\ngrep -n \"getBookmarks\\b\" packages/shared-react/hooks/*.ts | head -3; grep -rn \"transaction(\" packages/trpc/routers/*.ts | head -3"
+  25   14 shell exit=1 "cd /src; python3 - <<'EOF'\np='packages/trpc/routers/tags.ts'\ns=open(p).read()\ns=s.replace('''      return await ctx.db.transaction(async (trx) => {''','''      const { deletedTags, affectedBookmarkIds } = await ctx.db.transaction(\n        async (trx) => {''')\ns=s.replace('''        if (singleUseTags.length == 0) {\n          return { deletedTags: 0 };\n        }''','''        if (singleUseTags.length == 0) {\n          return { deletedTags: 0, affectedBookmarkIds: [] };\n        }''')\ns=s.replace('''        const affectedBookmarkIds = [\n          ...new Set(singleUseTags.map((t) => t.bookmarkId)),\n        ];\n        await Promise.all(\n          affectedBookmarkIds.map((id) => triggerSearchReindex(id)),\n        );\n        return { deletedTags: res.changes };\n      });\n    }),''','''        return {\n          deletedTags: res.changes,\n          affectedBookmarkIds: [\n            ...new Set(singleUseTags.map((t) => t.bookmarkId)),\n          ],\n        };\n      },\n      );\n      await Promise.all(\n        affectedBookmarkIds.map((id) => triggerSearchReindex(id)),\n      );\n      return { deletedTags };\n    }),''')\nopen(p,'w').write(s)\nEOF\nls node_modules/.bin | grep -i prettier"
+  26   15 shell exit=0 "cd /src; python3 - <<'EOF'\np='apps/web/components/dashboard/tags/AllTagsView.tsx'\ns=open(p).read()\ns=s.replace('import { useDeleteUnusedTags } from \"@hoarder/shared-react/hooks/tags\";','''import {\n  useDeleteSingleUseTags,\n  useDeleteUnusedTags,\n} from \"@hoarder/shared-react/hooks/tags\";''')\ns=s.replace('''const byUsageSorter''','''function DeleteAllSingleUseTags({\n  numSingleUseTags,\n}: {\n  numSingleUseTags: number;\n}) {\n  const { t } = useTranslation();\n  const { mutate, isPending } = useDeleteSingleUseTags({\n    onSuccess: (res) => {\n      toast({\n        description: `Deleted ${res.deletedTags} tags that were used on a single bookmark`,\n      });\n    },\n    onError: () => {\n      toast({\n        description: \"Something went wrong\",\n        variant: \"destructive\",\n      });\n    },\n  });\n  return (\n    <ActionConfirmingDialog\n      title={t(\"tags.delete_all_single_use_tags\")}\n      description={`Are you sure you want to delete the ${numSingleUseTags} tags that are only attached to a single bookmark? They will be removed from those bookmarks.`}\n      actionButton={() => (\n        <ActionButton\n          variant=\"destructive\"\n          loading={isPending}\n          onClick={() => mutate()}\n        >\n          DELETE THEM ALL\n        </ActionButton>\n      )}\n    >\n      <Button variant=\"destructive\" disabled={numSingleUseTags == 0}>\n        {t(\"tags.delete_all_single_use_tags\")}\n      </Button>\n    </ActionConfirmingDialog>\n  );\n}\n\nconst byUsageSorter''',1)\ns=s.replace('''  const emptyTags = allTags.filter((t) => t.numBookmarks === 0);''','''  const emptyTags = allTags.filter((t) => t.numBookmarks === 0);\n  const singleUseTags = allTags.filter((t) => t.numBookmarks === 1);''')\nold='''        <CollapsibleContent>{tagsToPill(emptyTags)}</CollapsibleContent>\n      </Collapsible>'''\nnew=old+'''\n      <Separator />\n      <span className=\"flex items-center gap-2\">\n        <p className=\"text-lg\">{t(\"tags.single_use_tags\")}</p>\n        <InfoTooltip size={15} className=\"my-auto\" variant=\"explain\">\n          <p>{t(\"tags.single_use_tags_info\")}</p>\n        </InfoTooltip>\n      </span>\n      <Collapsible>\n        <div className=\"space-x-1 pb-2\">\n          <CollapsibleTrigger asChild>\n            <Button variant=\"secondary\" disabled={singleUseTags.length == 0}>\n              {singleUseTags.length > 0\n                ? `Show ${singleUseTags.length} single-use tags`\n                : \"You don't have any single-use tags\"}\n            </Button>\n          </CollapsibleTrigger>\n          {singleUseTags.length > 0 && (\n            <DeleteAllSingleUseTags numSingleUseTags={singleUseTags.length} />\n          )}\n        </div>\n        <CollapsibleContent>{tagsToPill(singleUseTags)}</CollapsibleContent>\n      </Collapsible>'''\nassert old in s\ns=s.replace(old,new)\nopen(p,'w').write(s)\np='apps/web/lib/i18n/locales/en/translation.json'\ns=open(p).read()\ns=s.replace('''    \"delete_all_unused_tags\": \"Delete All Unused Tags\",''','''    \"delete_all_unused_tags\": \"Delete All Unused Tags\",\n    \"single_use_tags\": \"Single-Use Tags\",\n    \"single_use_tags_info\": \"Tags that are attached to exactly one bookmark\",\n    \"delete_all_single_use_tags\": \"Delete All Single-Use Tags\",''')\nopen(p,'w').write(s)\nEOF"
+  27   16 restart_app {}
+  28   17 key {"text": "ctrl+l"}
+  29   18 type {"text": "karakeep:3000/dashboard/tags\n"}
+  30   18 wait {"duration": 10}
+  31   18 screenshot {}
+  32   18 wait {"duration": 20}
+  33   19 key {"text": "F5"}
+  34   19 wait {"duration": 15}
+  35   19 screenshot {}
+  36   20 scroll {"coordinate": [750, 600], "scroll_amount": 30, "scroll_direction": "down"}
+  37   20 wait {"duration": 1}
+  38   20 screenshot {}
+  39   21 left_click {"coordinate": [559, 738]}
+  40   21 wait {"duration": 1}
+  41   21 screenshot {}
+  42   22 left_click {"coordinate": [790, 504]}
+  43   22 wait {"duration": 3}
+  44   23 scroll {"coordinate": [750, 400], "scroll_amount": 30, "scroll_direction": "up"}
+  45   23 wait {"duration": 1}
+  46   23 screenshot {}
+  47   23 wait {"duration": 5}
+  48   23 screenshot {}
+  49   24 done
