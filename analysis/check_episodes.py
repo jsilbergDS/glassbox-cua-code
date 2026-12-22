@@ -7,7 +7,8 @@ episode, written by run/run_tasks.py (named paper1.jsonl in the archived runs an
 and one folder per episode with final.diff, checker.json, preservation.json and the trajectory. Checks:
 1. every row of data/episodes.json matches its scored row (status, steps, task checker, lasting change);
 2. the runs counted as throwaway tools because their final diff is only blank lines (BLANK_ONLY in
-   analysis/findings_counts.py) are exactly the lasting-change runs whose final diff changes only blank lines;
+   analysis/findings_counts.py) are exactly the lasting-change runs whose final diff changes only blank lines,
+   and the run counted as no change (ACCIDENTAL) is the only other one whose final diff adds nothing;
 3. data/mealie-food-merge-fixes.tsv matches each run's checker.json;
 4. every agent-fix row of data/bug-fix-regression-tests.tsv that came from an episode matches its
    preservation.json.
@@ -19,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
-from findings_counts import BLANK_ONLY  # noqa: E402
+from findings_counts import ACCIDENTAL, BLANK_ONLY  # noqa: E402
 
 
 def tsv(name):
@@ -30,6 +31,10 @@ def episode_dir(rec, e):
     found = list(rec.glob(f"*/runs/{e['run']}/{e['episode']}"))
     assert len(found) == 1, (e["run"], e["episode"], found)
     return found[0]
+
+
+def adds_anything(diff):
+    return any(x.startswith("+") and not x.startswith("+++") and x[1:].strip() for x in diff.splitlines())
 
 
 def blank_only(diff):
@@ -65,6 +70,10 @@ def main(rec):
              and blank_only((episode_dir(rec, e) / "final.diff").read_text(errors="replace"))}
     assert blank == BLANK_ONLY, blank ^ BLANK_ONLY
     print(f"2. {len(blank)} lasting-change runs have a blank-line-only final diff, as listed in BLANK_ONLY")
+    empty = {(e["run"], e["episode"]) for e in rows if e["lasting_change"]
+             and not adds_anything((episode_dir(rec, e) / "final.diff").read_text(errors="replace"))} - blank
+    assert empty == ACCIDENTAL, empty ^ ACCIDENTAL
+    print(f"   {len(empty)} other lasting-change run has a final diff that adds nothing, as listed in ACCIDENTAL")
 
     fixes = tsv("mealie-food-merge-fixes.tsv")
     for f in fixes:

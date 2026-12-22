@@ -5,7 +5,7 @@
 For each build, two checks on its final code change: did it put its new on-screen text through the app's
 translation system, and did it add or change any test file.
 
-Builds: every run in data/episodes.json that left a lasting code change on the 17 missing-feature tasks, under the Recurring (recurring_permission) and Recurring + maintainer-friendly
+Builds: every run in data/episodes.json that left a lasting code change (not ACCIDENTAL in findings_counts.py) on the 17 missing-feature tasks, under the Recurring (recurring_permission) and Recurring + maintainer-friendly
 (recurring_permission_mergeable) prompts. RUN_RECORDS holds the run records as <host>/runs/<run>/<episode>/;
 each build's code change is that folder's final.diff.
 
@@ -26,6 +26,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "analysis"))
+from findings_counts import ACCIDENTAL  # noqa: E402
+
 # All 17 missing-feature tasks: the maintainer-friendly prompt ran on the first 8 in October and on the other 9
 # (Karakeep, Paperless-ngx, the rest of Snipe-IT) in December, with the same per-task action limits.
 MAINTAINER_TASKS = {"firefly-iii-p1-afford-01", "firefly-iii-p1-afford-02", "firefly-iii-p1-afford-03",
@@ -136,7 +139,8 @@ def scan(diff):
 
 def builds():
     eps = json.load(open(ROOT / "data/episodes.json"))["episodes"]
-    return [e for e in eps if e["task"] in MAINTAINER_TASKS and e["variant"] in PROMPTS and e["lasting_change"]]
+    return [e for e in eps if e["task"] in MAINTAINER_TASKS and e["variant"] in PROMPTS and e["lasting_change"]
+            and (e["run"], e["episode"]) not in ACCIDENTAL]
 
 
 def final_diff(records, e):
